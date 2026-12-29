@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimodal Price Prediction — Hardik Chhillar</title><meta name="description" content="Hardik Chhillar, AI engineer and Python developer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%233dfc8f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/site.css"></head>
+<body data-level="plain"><a class="skip" href="#main">Skip to content</a>
+<header><a href="../index.html">hardik@chhillar:~$</a><nav><a href="../index.html#work">Work</a><a href="../index.html#path">Experience</a><a href="../index.html#song">Music</a><a href="../index.html#contact">Contact</a></nav></header>
+<main id="main"><h1 style="margin-top:48px">Multimodal Price Prediction</h1><p>House prices from property data plus satellite images.</p>
+<div class="level" role="group" aria-label="Reading level"><button value="plain" aria-pressed="true">Plain English</button><button value="eng" aria-pressed="false">Engineer</button></div>
+<h2>What it does</h2><p class="plain">A model that looks at a home&#x27;s details and at a satellite picture of its surroundings to estimate the price.</p><p class="eng">ResNet50 gives a 2048-value image embedding. Tabular and image inputs pass through separate branches and are joined before the regression layers.</p>
+<h2>How it fits together</h2><ol class="flow"><li>Property table</li><li>Satellite image</li><li>ResNet50</li><li>Two-branch network</li><li>Price</li></ol>
+<h2>Code</h2><div class="term"><div class="term-bar"><span>From my repo · src/model_training.ipynb · notebook cell</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>    def forward(self, x):
+        # Split input into tabular and image features
+        tabular_features = x[:, :self.tabular_dim]
+        image_features = x[:, self.tabular_dim:]
+        
+        # Process through branches
+        tabular_out = self.tabular_branch(tabular_features)
+        image_out = self.image_branch(image_features)
+        
+        # Concatenate outputs
+        fused = torch.cat([tabular_out, image_out], dim=1)
+        
+        # Final prediction
+        return self.fusion(fused)</code></pre></div><p class="note"><a href="https://github.com/HardikChhillar/SIB_Based_PropertyPricePredictor">View the repository</a></p>
+<h2>Why this stack</h2><table><tr><td>PyTorch</td><td>Makes a custom two-branch model simple to write.</td></tr><tr><td>ResNet50</td><td>A pretrained network reads images without training one from nothing.</td></tr><tr><td>Scikit-learn</td><td>Scaling, data splits and metrics.</td></tr></table><h2>Proof and limits</h2><ul><li>Repository README: R² 82.28%, MAPE 13.62%.</li><li>Résumé: MAE 17% lower than using the table alone.</li></ul></main>
+<footer id="contact"><a href="mailto:hardik@ar.iitr.ac.in">hardik@ar.iitr.ac.in</a><a href="https://github.com/HardikChhillar">GitHub</a><a href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a></footer>
+<script src="../js/site.js"></script></body></html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saathi — Hardik Chhillar</title><meta name="description" content="Hardik Chhillar, AI engineer and Python developer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%233dfc8f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../css/site.css"></head>
+<body data-level="plain"><a class="skip" href="#main">Skip to content</a>
+<header><a href="../index.html">hardik@chhillar:~$</a><nav><a href="../index.html#work">Work</a><a href="../index.html#path">Experience</a><a href="../index.html#song">Music</a><a href="../index.html#contact">Contact</a></nav></header>
+<main id="main"><h1 style="margin-top:48px">Saathi</h1><p>A private job-search helper. It finds jobs; you apply yourself.</p>
+<div class="level" role="group" aria-label="Reading level"><button value="plain" aria-pressed="true">Plain English</button><button value="eng" aria-pressed="false">Engineer</button></div>
+<h2>What it does</h2><p class="plain">It collects job listings, tracks applications and drafts documents. You check and send everything. Claude is used only if you choose it.</p><p class="eng">Claude is called through the local Claude Code login, so no API key is stored. Output must match a JSON schema, at most three calls run at once, and each call times out after five minutes.</p>
+<h2>How it fits together</h2><ol class="flow"><li>Job boards</li><li>Scoring</li><li>Draft (local or Claude)</li><li>You review</li><li>You send</li></ol>
+<h2>Code</h2><div class="term"><div class="term-bar"><span>From my repo · src/claude.ts · lines 5-32</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>export type Ask = (o: { system: string; prompt: string; schema: object; web?: boolean }) =&gt; Promise&lt;any&gt;;
+let busy = 0; const waiting: (() =&gt; void)[] = [];
+
+/** At most three at once, so the Mac and the plan&#x27;s limits are not flooded. */
+export const ask: Ask = async (o) =&gt; {
+  if (busy &gt;= 3) await new Promise&lt;void&gt;((r) =&gt; waiting.push(r)); else busy++;
+  try { return await run(o); } finally { const next = waiting.shift(); if (next) next(); else busy--; }
+};
+
+function run({ system, prompt, schema, web }: Parameters&lt;Ask&gt;[0]): Promise&lt;any&gt; {
+  const tools = web ? [&quot;--tools&quot;, &quot;WebSearch,WebFetch&quot;, &quot;--allowedTools&quot;, &quot;WebSearch,WebFetch&quot;] : [&quot;--tools&quot;, &quot;&quot;];
+  const args = [&quot;-p&quot;, &quot;--model&quot;, process.env.SAATHI_MODEL ?? &quot;sonnet&quot;, &quot;--output-format&quot;, &quot;json&quot;, &quot;--json-schema&quot;, JSON.stringify(schema), &quot;--system-prompt&quot;, system, &quot;--strict-mcp-config&quot;, &quot;--setting-sources&quot;, &quot;&quot;, &quot;--disable-slash-commands&quot;, &quot;--no-session-persistence&quot;, ...tools];
+  const env = { ...process.env }; delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
+  return new Promise((done, fail) =&gt; {
+    const p = spawn(&quot;claude&quot;, args, { cwd: tmpdir(), env, timeout: 300_000 });
+    let out = &quot;&quot;, err = &quot;&quot;;
+    p.stdout.on(&quot;data&quot;, (d) =&gt; { out += d; }); p.stderr.on(&quot;data&quot;, (d) =&gt; { err += d; });
+    p.on(&quot;error&quot;, () =&gt; fail(new Error(&quot;Claude Code was not found. Install it and sign in, then try again.&quot;)));
+    p.on(&quot;close&quot;, () =&gt; {
+      try {
+        const r = JSON.parse(out);
+        if (r.is_error || !r.structured_output) throw new Error(String(r.result || &quot;Claude gave no usable answer.&quot;).slice(0, 300));
+        done(r.structured_output);
+      } catch (e) { fail(new Error(out ? (e as Error).message : `Claude did not answer. ${err.slice(0, 200)}`.trim())); }
+    });
+    p.stdin.on(&quot;error&quot;, () =&gt; {}); p.stdin.end(prompt);
+  });
+}</code></pre></div><p class="note"><a href="https://github.com/HardikChhillar/Saathi">View the repository</a> · <a href="https://github.com/HardikChhillar/Saathi/blob/de84d54/src/claude.ts#L5-L32">These exact lines</a></p>
+<h2>Why this stack</h2><table><tr><td>Node 24 + TypeScript</td><td>Runs .ts files directly, so there is no build step.</td></tr><tr><td>SQLite</td><td>Data stays in one local file.</td></tr><tr><td>Claude Code CLI</td><td>Uses the existing login, so there is no key to leak.</td></tr><tr><td>Ollama</td><td>Optional local model for practice questions.</td></tr></table><h2>Run and configure</h2><pre class="cfg">npm start   # http://127.0.0.1:4310
+npm test
+# SAATHI_MODEL picks the Claude model (default sonnet)</pre><h2>Proof and limits</h2><ul><li>Test run on 29 December 2026: 36 passed, 0 failed.</li></ul></main>
+<footer id="contact"><a href="mailto:hardik@ar.iitr.ac.in">hardik@ar.iitr.ac.in</a><a href="https://github.com/HardikChhillar">GitHub</a><a href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a></footer>
+<script src="../js/site.js"></script></body></html>
