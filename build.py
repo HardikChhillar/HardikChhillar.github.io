@@ -34,7 +34,7 @@ P = [
   eng="ResNet50 gives a 2048-value image embedding. Tabular and image inputs pass through separate branches and are joined before the regression layers.",
   flow=["Property table", "Satellite image", "ResNet50", "Two-branch network", "Price"],
   stack=[("PyTorch", "Makes a custom two-branch model simple to write."), ("ResNet50", "A pretrained network reads images without training one from nothing."), ("Scikit-learn", "Scaling, data splits and metrics.")],
-  config=None, proof=["Repository README: R² 82.28%, MAPE 13.62%.", "Résumé: MAE 17% lower than using the table alone.", "The public repository holds the README only; the notebooks are not pushed yet."], repo=GH+"SIB_Based_PropertyPricePredictor", file="src/model_training.ipynb"),
+  config=None, proof=["Repository README: R² 82.28%, MAPE 13.62%.", "Résumé: MAE 17% lower than using the table alone.", "Data and satellite images are not in the repository, so the notebooks need your own copy to run."], repo=GH+"SIB_Based_PropertyPricePredictor", file="src/model_training.ipynb"),
  dict(slug="heat", name="Urban Heat and Energy Risk, Mumbai", line="Where dense building form raises heat risk.",
   plain="Building records are grouped into map squares, and each square gets a heat-risk score.",
   eng="272,471 buildings are aggregated into 27,789 grid cells. The score is a weighted sum of five components, min-max normalised into four bands. The weights are a modelling choice and are not validated against measured temperatures.",

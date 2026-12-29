@@ -9,7 +9,7 @@ T, I = "Desktop Itms 2", "Desktop Items"
 # slug: (local repo folder, GitHub repo, commit)
 REPO = {"spine": (f"{T}/boq_engine", "project_spine", "97d7260"), "saathi": (f"{T}/Saathi", "Saathi", "de84d54"),
         "shramsetu": (f"{T}/ShramSetu", "ShramSetu", "ed21e73"), "rate-matching": (f"{I}/BOQ_LLM", "fastapiboqmatcher", "2b9d97c"),
-        "price": (f"{I}/CDC_PROJECT", "SIB_Based_PropertyPricePredictor", None), "heat": (f"{I}/Heat_energy_analysis", "mumbai-heat-risk", "HEAD")}
+        "price": (f"{I}/CDC_PROJECT", "SIB_Based_PropertyPricePredictor", "4d6ea70"), "heat": (f"{I}/Heat_energy_analysis", "mumbai-heat-risk", "HEAD")}
 RM = "rate-matching-system/backend/backup_main.py"
 
 def P(title, problem, how, file, start, count, example, signal, fix):
@@ -48,13 +48,13 @@ ALL = {
     "dataset in Sqmtr, request in sft", [("Match", "A priced item is found."), ("Compare units", "Names are normalised."), ("Convert", "The rate is converted and logged."), ("Filled file", "The rate matches the unit asked for.")], 2)],
  "price": [
   P("A few expensive homes dominate training", "House prices are very uneven, so large values swamp the error.",
-    "The model learns the logarithm of price.", "model_training.ipynb", "y_train_log = np.log1p", 2,
+    "The model learns the logarithm of price.", "src/model_training.ipynb", "y_train_log = np.log1p", 2,
     "one mansion among ordinary homes", [("Prices", "A long tail of high values."), ("log1p", "The scale is compressed."), ("Train", "Errors are more even."), ("expm1", "Predictions return to currency.")], 1),
   P("Validation data leaking into scaling", "Fitting the scaler on all rows lets the model see hints about validation data.",
-    "The scaler is fitted on the training split only, then applied to validation.", "model_training.ipynb", "X_train_scaled = scaler.fit_transform", 2,
+    "The scaler is fitted on the training split only, then applied to validation.", "src/model_training.ipynb", "X_train_scaled = scaler.fit_transform", 2,
     "validation rows with unusual values", [("Split", "Train and validation are separated."), ("Fit on train", "Only training rows set the scale."), ("Apply", "Validation is transformed, not fitted."), ("Score", "The number is fairer.")], 1),
   P("Training runs past its best point", "After a while the network memorises the training rows.",
-    "Training stops after 15 epochs without a better validation loss, and the best weights are kept.", "model_training.ipynb", "if avg_val_loss < best_val_loss", 12,
+    "Training stops after 15 epochs without a better validation loss, and the best weights are kept.", "src/model_training.ipynb", "if avg_val_loss < best_val_loss", 12,
     "validation loss stops falling", [("Epoch", "One pass over the data."), ("Validate", "Loss is measured."), ("Patience", "Fifteen poor epochs stop training."), ("Best model", "The best checkpoint is used.")], 2)],
  "heat": [
   P("Too many buildings to compare", "272,471 separate records do not show where risk gathers.",
@@ -80,8 +80,6 @@ ALL = {
 
 def excerpt(slug, p):
     path = DOCS / REPO[slug][0] / p["file"]
-    if not path.exists() and slug == "price":
-        path = path.parent / "src" / p["file"]
     if path.suffix == ".ipynb":
         for n, c in enumerate(json.loads(path.read_text())["cells"], 1):
             src = "".join(c["source"]).split("\n")
