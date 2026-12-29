@@ -29,7 +29,7 @@ def render(projects, gh, resume):
         facts=[("Source", "Training notebook output"), ("Fault", "price_per_sqft = price ÷ living area was a feature"), ("Sample", "4,912 validation rows")]),
     ]
 
-    featured = "".join(f'''<a class="project reveal" href="work/{p["slug"]}.html"><p class="eyebrow">{i:02} · {e(p["kind"])}</p><h3>{e(p["name"])} <span class="status {p["status"].lower()}">{p["status"]}</span></h3>
+    featured = "".join(f'''<a class="project reveal" href="work/{p["slug"]}.html"><p class="eyebrow">{i:02} · {e(p["kind"])}</p><h3>{e(p["name"])} <span class="status {p["status"].lower()}">{p["status"]}</span></h3>{C.preview(p["slug"], link=False)}
 <p class="plain">{e(p["plain"])}</p><p class="eng">{e(p["eng"])}</p><ol class="mini">{"".join(f'<li class="{k}">{e(n)}</li>' for n, _, k in p["arch"])}</ol><p>{"".join(f'<span class="tag">{e(s)}</span>' for s in p["stack"])}</p><b>Open case study →</b></a>''' for i, p in enumerate(projects, 1))
 
     more = f'''<div class="cards"><article class="decision"><h3>AI Video Studio</h3><p>Two-person project. I built keyframe generation, Hindi, Hinglish and English voiceover, final assembly, and a cloud job queue with a GPU worker. The repository is private.</p></article>
@@ -56,7 +56,8 @@ def render(projects, gh, resume):
     return f'''{hero}
 {play}
 <h2 id="dashboard">Evidence dashboard</h2><p class="note">Each figure says where it comes from. One did not survive checking, and it stays visible.</p>{C.metric_dashboard(metrics)}
-<h2 id="work">Engineering case studies</h2><div class="projects">{featured}</div><h3>Also built</h3>{more}
+<h2 id="work">Engineering case studies</h2><div class="projects">{featured}</div><h3>Also built</h3>{more}<div class="split shots">{C.preview("studio")}{C.preview("terrain")}</div>
+<h2 id="models">Models in my projects</h2><p class="note">What each model does, where it runs, and what has actually been measured.</p>{C.model_table()}
 <h2 id="capabilities">Capability map</h2><p class="note">Dots link to evidence. Select a project name to highlight its skills. There are no percentage scores.</p>{C.skill_matrix(cols, groups)}
 <h3>Retrieval in Local AI Studio</h3>{C.architecture_flow([("Documents", "PDF and text files.", ""), ("Chunking", "Split into passages.", "code"), ("Embeddings", "Passages become vectors.", "model"), ("Retrieval", "Nearest passages are found.", "code"), ("Context", "Passages are added to the prompt.", "code"), ("LLM", "A local model answers.", "model"), ("Response", "Or it says the information is not there.", "code")], "Retrieval pipeline")}
 <p class="note">Tested with a stand-in embedder and a scripted model; not evaluated with a real model.</p>

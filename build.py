@@ -52,7 +52,7 @@ def case_study(p):
 <h2>Results</h2>{p["results"]()}
 <h2>Testing and evaluation</h2><p>{e(p["tests"])}</p>
 <h2>Limitations and status</h2><p><span class="status {p["status"].lower()}">{p["status"]}</span> {e(p["limits"])}</p>
-<h2>Demo and screenshots</h2><p class="note">None yet.</p>'''
+<h2>Demo and screenshots</h2>{C.preview(p["slug"], "../") or '<p class="note">No screenshot. ' + ("The charts and map above are drawn from the project data." if p["slug"] in ("heat", "traffic") else "There is none to show yet.") + "</p>"}'''
     page(f'work/{p["slug"]}.html', f'{p["name"]} — Hardik Chhillar, Applied AI Engineer', p["line"], body)
 
 page("index.html", "Hardik Chhillar — Applied AI Engineer", "I build AI systems that turn complex, unstructured real-world workflows into reliable software.", render(PROJECTS, GH, RESUME))

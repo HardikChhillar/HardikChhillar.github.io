@@ -120,3 +120,35 @@ def training_station(runs):
         rows = runs[key]
         panels += f'<div class="run-panel" data-run="{key}"{hidden}><div class="plots">{chart(rows, 1, "Training loss" + (" (first value off the chart)" if key == "multi" else ""), "#4dd8ff", "{:.3f}")}{chart(rows, 2, "Validation loss", "#ff7ab6", "{:,.3f}" if key == "base" else "{:.3e}")}</div><p class="note">{e(note)}</p></div>'
     return f'<div class="station"><div class="tabs" role="group" aria-label="Model"><button type="button" value="multi" aria-pressed="true">Image + table</button><button type="button" value="base" aria-pressed="false">Table only</button></div>{panels}</div>'
+
+PREVIEWS = {  # name: (what the screenshot shows, width, height). Taken from clean clones with sample data.
+    "spine": ("A 2 BHK floor plan generated in the Design screen, with the chat beside it", 1280, 860),
+    "rate-matching": ("The dataset upload screen of the rate matcher", 1280, 800),
+    "saathi": ("The Today view with public job listings", 1280, 800),
+    "shramsetu": ("The admin home page with invented sample data", 1280, 800),
+    "studio": ("Local AI Studio answering a sum with a local model", 1280, 900),
+    "terrain": ("Water accumulation and drainage for a sample valley", 1280, 549),
+}
+
+def preview(name, up="", link=True):
+    if name not in PREVIEWS:
+        return ""
+    alt, w, h = PREVIEWS[name]
+    img = f'<img src="{up}assets/previews/{name}.webp" alt="{e(alt)}" width="{w}" height="{h}" loading="lazy">'
+    return f'<figure class="shot"><a href="{up}assets/previews/{name}.webp">{img}</a><figcaption>{e(alt)}.</figcaption></figure>' if link else img
+
+MODELS = [  # model, projects, job, where it runs, what has been measured
+    ("qwen3:4b", "Spine", "Reads floor-plan requests the fixed rules cannot", "This computer (Ollama)", "16 of 18 unseen sentences"),
+    ("qwen2.5:3b", "Saathi; compared in Spine", "Local drafting", "This computer (Ollama)", "10 of 18 on Spine's sentences"),
+    ("deepseek-r1:1.5b", "Local AI Studio", "Chat", "This computer (Ollama)", "Not evaluated"),
+    ("all-MiniLM-L6-v2", "AI Rate Matching; Local AI Studio", "Turns text into vectors for matching and search", "This computer", "Not evaluated on labelled data"),
+    ("gpt-3.5-turbo", "AI Rate Matching", "Picks one of the top candidates", "OpenAI, paid", "Not evaluated"),
+    ("Claude, via Claude Code", "Saathi", "Optional drafting", "Anthropic", "Not evaluated"),
+    ("ResNet50 (pretrained)", "Price prediction", "Image features from satellite pictures", "This computer", "Not evaluated on its own"),
+    ("Two-branch regression (mine)", "Price prediction", "Predicts price from image and table features", "Trained locally", "No valid score: target leakage"),
+]
+
+def model_table():
+    head = "".join(f'<th scope="col">{h}</th>' for h in ("Model", "Project", "Job", "Runs on", "Measured"))
+    rows = "".join(f'<tr><th scope="row"><code>{e(m)}</code></th>' + "".join(f"<td>{e(x)}</td>" for x in rest) + "</tr>" for m, *rest in MODELS)
+    return f'<div class="scroll models"><table><tr>{head}</tr>{rows}</table></div>'
