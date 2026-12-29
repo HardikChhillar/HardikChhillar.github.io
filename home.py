@@ -1,13 +1,17 @@
 """Home page. build.py imports render()."""
 from html import escape as e
 import components as C
+from flows import FLOWS, BUBBLES
 
 def render(projects, gh, resume):
-    hero = f'''<section class="hero"><div><p class="eyebrow">APPLIED AI ENGINEER · IIT ROORKEE</p><h1>Turning messy real-world workflows into intelligent systems.</h1>
+    hero = f'''<section class="hero"><canvas id="rain" aria-hidden="true"></canvas><div class="pitch"><p class="eyebrow">APPLIED AI ENGINEER · IIT ROORKEE</p><h1>Turning messy real-world workflows into <em>intelligent systems.</em></h1>
 <p class="lead">I build practical AI systems across local LLMs, document intelligence, machine learning and geospatial analytics — combining software engineering with real-world domain understanding.</p>
 <p class="cta"><a class="btn solid" href="#dashboard">Explore engineering</a><a class="btn" href="{resume}" download>Download résumé</a><a class="btn" href="{gh.rstrip("/")}">GitHub</a><a class="btn" href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a></p></div>
-<aside class="sheet"><div class="who"><img src="assets/hardik.jpg" width="800" height="1000" alt="Hardik Chhillar"><p><b>Hardik Chhillar</b><br>Looking for remote AI Engineer and Forward Deployed Engineer roles.</p></div>
-<h2>Why architecture helps</h2><ul><li><b>Drawings and measurements</b> → floor-plan actions, takeoff</li><li><b>Estimation and billing</b> → BOQ rate matching</li><li><b>Site operations</b> → planning and daily reporting software</li><li><b>Spatial data</b> → urban heat analysis</li></ul></aside></section>'''
+<figure class="portrait"><canvas id="face" data-src="assets/hardik.jpg" role="button" tabindex="0" aria-pressed="false" aria-label="Hardik Chhillar, drawn in coloured code characters. Press to switch to the photo."></canvas><figcaption><b>Hardik Chhillar</b> · move over me · press for the photo<br>Looking for remote AI Engineer and Forward Deployed Engineer roles.</figcaption></figure></section>'''
+    names = {p["slug"]: p["name"] for p in projects}
+    play = f'''<h2 id="matrix">Project matrix: what calls what</h2><p class="note">Pick a project, watch the request travel, press any box or call.</p>{C.live_map([p["slug"] for p in projects], FLOWS)}
+<h2>Code bubbles</h2>{C.bubbles(BUBBLES, names)}
+<h2>Why architecture helps</h2><ul class="why"><li><b>Drawings and measurements</b><span>floor-plan actions, takeoff</span></li><li><b>Estimation and billing</b><span>BOQ rate matching</span></li><li><b>Site operations</b><span>planning and daily reporting software</span></li><li><b>Spatial data</b><span>urban heat analysis</span></li></ul>'''
 
     m = lambda **k: k
     metrics = [
@@ -50,10 +54,11 @@ def render(projects, gh, resume):
             ("2021–2026", "Bachelor of Architecture and Planning", "IIT Roorkee", ["President of the Student Activity Council.", "Drawings, measurement, planning and site work: the problems I now build software for."])]
 
     return f'''{hero}
+{play}
 <h2 id="dashboard">Evidence dashboard</h2><p class="note">Each figure says where it comes from. One did not survive checking, and it stays visible.</p>{C.metric_dashboard(metrics)}
 <h2 id="work">Engineering case studies</h2><div class="projects">{featured}</div><h3>Also built</h3>{more}
 <h2 id="capabilities">Capability map</h2><p class="note">Dots link to evidence. Select a project name to highlight its skills. There are no percentage scores.</p>{C.skill_matrix(cols, groups)}
 <h3>Retrieval in Local AI Studio</h3>{C.architecture_flow([("Documents", "PDF and text files.", ""), ("Chunking", "Split into passages.", "code"), ("Embeddings", "Passages become vectors.", "model"), ("Retrieval", "Nearest passages are found.", "code"), ("Context", "Passages are added to the prompt.", "code"), ("LLM", "A local model answers.", "model"), ("Response", "Or it says the information is not there.", "code")], "Retrieval pipeline")}
 <p class="note">Tested with a stand-in embedder and a scripted model; not evaluated with a real model.</p>
-<h2 id="path">Timeline</h2><div class="split top-split">{C.timeline(path)}<figure class="portrait"><canvas id="face" data-src="assets/hardik.jpg" role="img" aria-label="Portrait of Hardik drawn in text characters"></canvas></figure></div>
+<h2 id="path">Timeline</h2>{C.timeline(path)}
 <h2>Off the clock</h2><div class="split"><img class="cover" src="assets/song-cover.jpg" width="480" height="480" alt="Cover art for Hoja Crazzy" loading="lazy"><div><h3>Hoja Crazzy</h3><p>A song I wrote. I also write poetry, performed with the Dramatics Society at Inter-IIT events and trek with the Himalayan Explorers Club.</p><audio controls preload="none" src="assets/hoja-crazzy.m4a"></audio></div></div>'''

@@ -4,7 +4,7 @@ from html import escape as e
 import components as C
 
 DATA = pathlib.Path(__file__).parent / "data"
-MATCH, HEAT, TRAFFIC = (json.loads((DATA / f"{n}.json").read_text()) for n in ("match", "heat", "traffic"))
+MATCH, HEAT, TRAFFIC, RUNS = (json.loads((DATA / f"{n}.json").read_text()) for n in ("match", "heat", "traffic", "training"))
 GH = "https://github.com/HardikChhillar/"
 SOLO = "My project. The repository commits are mine."
 
@@ -28,6 +28,15 @@ def traffic_block():
 
 ROUTES = [("Western Express Highway", "35.2 km"), ("Eastern Express Highway", "31.0 km"), ("LBS Marg", "28.3 km"), ("SV Road", "26.6 km"), ("Jogeshwari–Vikhroli Link Road", "12.5 km")]
 
+def blueprint():
+    buttons = [("base", "Saved plan", "The plan as it was saved."), ("wide", "Make living bigger", "One wall moves right. The bedrooms get narrower: space has to come from somewhere."),
+               ("win", "Add a window", "A window is placed in an outside wall of bedroom 1."), ("swap", "Swap rooms", "Kitchen and bedroom 2 exchange places.")]
+    b = "".join(f'<button type="button" value="{v}" data-say="{s}" aria-pressed="{str(v == "base").lower()}">{n}</button>' for v, n, s in buttons)
+    return f'''<figure class="blueprint" data-view="base"><div class="tabs">{b}</div><svg viewBox="0 0 360 200" role="img" aria-label="Illustrative floor plan that changes with the buttons"><g class="wall"><rect x="10" y="10" width="340" height="180"/><path d="M190 100H350 M10 130H190"/><path class="mid" d="M190 10V190"/></g>
+<g class="thin"><path d="M190 60a26 26 0 0 1 26 26M190 150a26 26 0 0 0 26 -26M70 130a24 24 0 0 1 24 -24"/><rect x="290" y="22" width="46" height="60" rx="4"/><rect x="290" y="112" width="46" height="60" rx="4"/><rect x="22" y="168" width="100" height="14"/></g>
+<path class="window" d="M250 10H300"/><text class="t-living" x="95" y="75">LIVING</text><text class="t-kitchen" x="95" y="165">KITCHEN</text><text x="248" y="60">BEDROOM 1</text><text class="t-bed2" x="248" y="150">BEDROOM 2</text></svg>
+<figcaption class="bp-say" aria-live="polite">The plan as it was saved.</figcaption><figcaption>Illustrative drawing, not a screenshot of the editor.</figcaption></figure>'''
+
 PROJECTS = [
  dict(slug="spine", name="Spine", status="Built", kind="Construction planning platform",
   line="A local-first app that turns plain-language floor-plan requests into controlled, reversible actions.",
@@ -40,7 +49,7 @@ PROJECTS = [
   data=[("“bedroom 1 feels too small”", "Free text."), ('{"do": "larger", "room": "Bedroom 1"}', "A typed action. This is the only thing the model may influence."), ("plan operations", "Validated against the operation types."), ("preview", "Drawn for the person to accept or discard.")],
   stack=["Python", "FastAPI", "SQLite", "Ollama", "Pytest", "JavaScript"],
   decisions=[("Rules before the model", "Predictable requests stay fast and repeatable.", "Every new phrasing the rules miss depends on the model."), ("Actions are enums", "The model can choose, but cannot invent.", "Anything outside the list becomes “something else” and is not done."), ("Geometry is code", "Areas and walls must be exact.", "New kinds of change need new code."), ("Model on this computer", "Drawings and costs do not leave it.", "A small model reads some sentences wrongly.")],
-  extra=lambda: '<h2>Blueprint view</h2>' + BLUEPRINT + C.before_after("Model interpretation", "<p>Reads intent from messy language. May be wrong. Produces only a list of allowed action names.</p>", "Deterministic execution", "<p>Checks the list, computes geometry, records changes and can be replayed. Never guesses.</p>"),
+  extra=lambda: '<h2>Blueprint view</h2>' + blueprint() + C.before_after("Model interpretation", "<p>Reads intent from messy language. May be wrong. Produces only a list of allowed action names.</p>", "Deterministic execution", "<p>Checks the list, computes geometry, records changes and can be replayed. Never guesses.</p>"),
   results=lambda: '<div class="split">' + C.ring(16, 18) + '<div><p class="big">16 of 18</p><p>Unusual sentences understood by qwen3:4b, rerun 29 December 2026. The two misses would have made a different change. qwen2.5:3b scored 10 of 18 in the project README. A set of 18 is a smoke test, not a measure of general accuracy.</p></div></div>',
   tests="pytest on 29 December 2026: 472 passed, 2 failed (test_agent and test_assistant). The working copy had uncommitted changes, so this is not the published commit.",
   limits="Catalog rates, material amounts and rule checks are unverified samples. Only Maharashtra's building rules are loaded. The app certifies nothing and is not deployed.", repo=GH + "project_spine"),
@@ -72,7 +81,7 @@ PROJECTS = [
   data=[("16,373 training rows", "2,079 columns: 31 tabular and 2,048 image."), ("70 / 30 split", "11,461 train, 4,912 validation."), ("scaler fitted on train", "Then applied to validation."), ("log price", "Training target.")],
   stack=["Python", "PyTorch", "ResNet50", "scikit-learn", "GeoPandas", "Pandas"],
   decisions=[("Separate branches", "Images and table columns have very different sizes and scales.", "More weights to train."), ("Reuse ResNet50", "No need to learn vision from 16,000 images.", "Features were not learned for satellite views."), ("Predict log price", "Expensive homes no longer dominate the error.", "Every target, including validation, must be on the same scale.")],
-  extra=lambda: '<h2>Network</h2>' + C.neural_net("includes price_per_sqft") + C.model_eval_card("Numbers in the notebook. Invalid because of leakage.", [("", ["Image + table", "Table only"]), ("R²", ["0.8228", "0.8163"]), ("RMSE", ["$148,859", "$151,547"]), ("MAE", ["$82,682", "$100,346"])], "Both models were given the leaking column, so neither row shows real accuracy, and the gap between them cannot be trusted either. The same validation split was also used during training.", warn=True),
+  extra=lambda: '<h2>Network</h2>' + C.neural_net("includes price_per_sqft") + '<h2>Experiment station</h2>' + C.training_station(RUNS) + C.model_eval_card("Numbers in the notebook. Invalid because of leakage.", [("", ["Image + table", "Table only"]), ("R²", ["0.8228", "0.8163"]), ("RMSE", ["$148,859", "$151,547"]), ("MAE", ["$82,682", "$100,346"])], "Both models were given the leaking column, so neither row shows real accuracy, and the gap between them cannot be trusted either. The same validation split was also used during training.", warn=True),
   results=lambda: '<p><b>No valid result yet.</b> Next: drop price-derived columns, fix the validation loader, hold out a test set that training never sees, and report again.</p>',
   tests="No automated tests. The faults above were found by reading the notebook and its saved output.",
   limits="The data and images are not in the repository. The test rows had price_per_sqft set to 0, so test predictions are unreliable too. The repository README still shows the old score.", repo=GH + "SIB_Based_PropertyPricePredictor"),
@@ -150,9 +159,7 @@ PROJECTS = [
   arch=[("Drawing PDF", "Uploaded to a project.", "human"), ("Page rendering", "Pages become images.", "code"), ("Scale calibration", "A known length sets the scale.", "human"), ("Manual takeoff", "The person measures.", "human"), ("BOQ and BOM draft", "Quantities and materials, editable.", "code")],
   data=[("PDF", "Input."), ("scaled coordinates", "Real lengths."), ("measurements", "Saved."), ("draft BOQ", "For review.")],
   stack=["Python", "FastAPI", "SQLite", "PyMuPDF"],
-  decisions=[("Manual measurement first", "A person's measurement can be trusted and traced.", "Slower than automatic detection, which is not built.")],
+  decisions=[("Manual measurement first", "A person's measurement can be trusted and traced.", "Slower than recognising the drawing automatically, which is not built.")],
   extra=lambda: "", results=lambda: "<p>No measured results.</p>", tests="A test file exists. It was not run for this portfolio.",
-  limits="Prototype. Automatic detection of drawing elements is not built.", repo=GH + "buildsight"),
+  limits="Prototype. Its suggestions are simple pattern matching on the PDF text, for a person to review; nothing is recognised from the drawn lines.", repo=GH + "buildsight"),
 ]
-
-BLUEPRINT = '''<figure class="blueprint"><svg viewBox="0 0 360 200" role="img" aria-label="Illustrative floor plan where one room is made larger"><g class="wall"><rect x="10" y="10" width="340" height="180"/><path d="M190 10V190 M190 100H350 M10 130H190"/></g><path class="proposed" d="M215 10V190"/><g class="dim"><path d="M10 197H190"/><path d="M190 197H215" class="hot"/></g><text x="95" y="75">LIVING</text><text x="95" y="165">KITCHEN</text><text x="280" y="60">BEDROOM 1</text><text x="280" y="150">BEDROOM 2</text><text class="hot" x="202" y="120" transform="rotate(-90 202 120)">+ wider</text></svg><figcaption>Illustrative drawing, not a screenshot of the editor: “make the living room bigger” moves one wall.</figcaption></figure>'''

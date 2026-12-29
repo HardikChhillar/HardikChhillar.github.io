@@ -4,13 +4,14 @@ import pathlib
 from html import escape as e
 import components as C
 import problems
-from content import PROJECTS, GH, BLUEPRINT
+from content import PROJECTS, GH
+from flows import FLOWS
 from home import render
 
 ROOT = pathlib.Path(__file__).parent
 SITE = "https://hardikchhillar.github.io/"
 RESUME = "assets/Hardik_Chhillar_Resume.pdf"
-NAV = [("dashboard", "Evidence"), ("work", "Projects"), ("capabilities", "Capabilities"), ("path", "Timeline"), ("contact", "Contact")]
+NAV = [("matrix", "Matrix"), ("dashboard", "Evidence"), ("work", "Projects"), ("capabilities", "Capabilities"), ("path", "Timeline"), ("contact", "Contact")]
 
 def page(path, title, description, body):
     up = "../" if "/" in path else ""
@@ -31,7 +32,7 @@ def page(path, title, description, body):
 <main id="main">{body}</main>
 <footer id="contact"><h2>Hardik Chhillar</h2><p>Applied AI Engineer · AI Engineer · Forward Deployed Engineer</p><p class="lead">I am interested in building reliable AI applications, solving difficult real-world problems and working with engineering teams that ship practical products.</p>
 <p class="cta"><a class="btn solid" href="mailto:hardik@ar.iitr.ac.in">hardik@ar.iitr.ac.in</a><a class="btn" href="{GH.rstrip("/")}">GitHub</a><a class="btn" href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a><a class="btn" href="{up}{RESUME}" download>Download résumé</a></p></footer>
-<script src="{up}js/site.js"></script></body></html>
+<script src="{up}js/site.js"></script><script src="{up}js/live.js"></script></body></html>
 ''')
 
 def case_study(p):
@@ -42,7 +43,7 @@ def case_study(p):
 <p class="eyebrow">{e(p["kind"])}</p><h1>{e(p["name"])}</h1><p><span class="status {p["status"].lower()}">{p["status"]}</span></p>
 <p class="lead">{e(p["line"])}</p><div class="plain"><p>{e(p["plain"])}</p></div><div class="eng"><p>{e(p["eng"])}</p></div>{repo}
 <div class="brief"><section><h2>Problem</h2><p>{e(p["problem"])}</p></section><section><h2>Why existing approaches fell short</h2><p>{e(p["gap"])}</p></section><section><h2>My role</h2><p>{e(p["role"])}</p></section></div>
-<h2>Architecture</h2>{C.architecture_flow(p["arch"], p["name"] + " architecture")}<p class="legend"><span class="model">model</span><span class="code">code</span><span class="human">person</span></p>
+<h2>Architecture</h2>{C.live_map([p["slug"]], FLOWS)}<details><summary>Every stage explained</summary>{C.architecture_flow(p["arch"], p["name"] + " architecture")}</details>
 <h2>Data flow</h2>{C.data_pipeline(p["data"])}
 <h2>Stack</h2><p>{"".join(f'<span class="tag">{e(s)}</span>' for s in p["stack"])}</p>
 {p["extra"]()}

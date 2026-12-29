@@ -71,28 +71,4 @@
     }), { threshold: 0.1 });
     all('.reveal').forEach((el) => io.observe(el));
   }
-
-  // portrait drawn in characters; the photo itself is used if pixels cannot be read
-  const face = document.getElementById('face');
-  if (face && face.clientWidth) {
-    const img = new Image();
-    img.onload = () => {
-      const d = Math.min(devicePixelRatio, 2); face.width = face.clientWidth * d; face.height = face.clientHeight * d;
-      const x = face.getContext('2d'); x.scale(d, d);
-      const w = face.clientWidth, h = face.clientHeight, cols = 64, rows = Math.round(cols * h / w * .6);
-      const off = document.createElement('canvas'); off.width = cols; off.height = rows;
-      const o = off.getContext('2d'); o.drawImage(img, img.width * .2, img.height * .02, img.width * .6, img.height * .66, 0, 0, cols, rows);
-      try {
-        const px = o.getImageData(0, 0, cols, rows).data;
-        x.font = `${w / cols * 1.6}px monospace`;
-        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-          const k = (j * cols + i) * 4, v = (px[k] * .3 + px[k + 1] * .59 + px[k + 2] * .11) / 255;
-          const fade = Math.max(0, Math.min(1, (1.15 - Math.hypot((i / cols - .5) / .38, (j / rows - .55) / .55)) * 2.5));
-          x.fillStyle = `rgba(95,212,230,${Math.min(1, v * v * 1.8) * fade})`;
-          x.fillText(' .:-=+*#%@'[Math.min(9, v * 10 | 0)], i * w / cols, (j + 1) * h / rows);
-        }
-      } catch { x.drawImage(img, 0, 0, w, h); }
-    };
-    img.src = face.dataset.src;
-  }
 })();

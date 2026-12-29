@@ -34,3 +34,15 @@ test('every case study has all its sections', () => {
 test('the withdrawn score is never shown without saying so', () => {
   for (const p of pages) if (/0\.82/.test(read(p))) assert.match(read(p), /withdrawn|invalid/i, p);
 });
+
+test('every project map calls only boxes that exist', () => {
+  let maps = 0;
+  for (const p of pages) for (const [, json] of read(p).matchAll(/<script type="application\/json">(.*?)<\/script>/gs)) {
+    for (const flow of JSON.parse(json)) {
+      maps++;
+      const ids = new Set(flow.nodes.map((n) => n[0]));
+      for (const [a, b] of flow.calls) assert.ok(ids.has(a) && ids.has(b), `${p} ${flow.name}: ${a} → ${b}`);
+    }
+  }
+  assert.equal(maps, 16);
+});

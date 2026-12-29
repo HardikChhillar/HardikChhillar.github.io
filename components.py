@@ -86,3 +86,37 @@ def hour_chart(hours, index, label, unit):
     peak = max(range(24), key=lambda i: vals[i]); low = min(range(24), key=lambda i: vals[i])
     notes = "".join(f'<text class="mark" x="{30 + i * 24}" y="{y(vals[i]) + (-8 if i == peak else 14):.1f}" text-anchor="middle">{vals[i]}</text>' for i in (peak, low))
     return f'<figure class="chart"><figcaption>{e(label)}</figcaption><svg viewBox="0 0 600 194" role="img" aria-label="{e(label)}: highest {vals[peak]} at {peak}:00, lowest {vals[low]} at {low}:00"><line x1="30" x2="582" y1="{y(0):.1f}" y2="{y(0):.1f}"/><polyline points="{pts}"/>{dots}{notes}{ticks}</svg></figure>'
+
+def live_map(keys, flows):
+    """Animated map. With one key there are no tabs. The call list is filled by js/live.js."""
+    data = [{"name": flows[k][0], "nodes": flows[k][1], "calls": flows[k][2]} for k in keys]
+    tabs = "" if len(keys) == 1 else '<div class="tabs" role="tablist" aria-label="Project">' + "".join(f'<button type="button" role="tab" aria-selected="{str(i == 0).lower()}">{e(flows[k][0])}</button>' for i, k in enumerate(keys)) + "</div>"
+    fallback = "".join("<li>" + e(f"{flows[k][0]}: " + " → ".join(n[3] for n in flows[k][1])) + "</li>" for k in keys)
+    payload = json.dumps(data).replace("</", "<\\/")
+    return f'''<div class="live">{tabs}<div class="bar"><button type="button" class="run">Play</button><button type="button" class="step">Step</button>
+<span class="legend"><span class="k-you">person</span><span class="k-api">API</span><span class="k-code">code</span><span class="k-model">model</span><span class="k-data">data</span><span class="k-out">result</span></span></div>
+<div class="stage"></div><noscript><ul>{fallback}</ul></noscript><p class="info" aria-live="polite"></p><ol class="calls"></ol>
+<p class="note">A replay drawn from the code: route, function and table names are real, example values are illustrative. No server is called.</p>
+<script type="application/json">{payload}</script></div>'''
+
+def bubbles(items, names):
+    out = "".join(f'<button type="button" class="c-{c}" aria-pressed="false" data-say="{e(say)}" data-href="work/{p}.html" data-name="{e(names[p])}">{e(t)}</button>' for t, c, p, say in items)
+    return f'<div class="bubbles">{out}</div><div class="bubble-card" aria-live="polite"><code>Pick a bubble</code><p>Each one comes from my projects. Drag them, or press one to see what it does.</p><a hidden href="#work">Open</a></div>'
+
+def training_station(runs):
+    """runs: {"multi": [[epoch, train, val]], "base": [...]} copied from the notebook output."""
+    def chart(rows, col, title, colour, fmt):
+        vals = [r[col] for r in rows]; lo, hi = min(vals), max(vals)
+        if hi / lo < 1.01: lo, hi = 0, hi * 1.25
+        top = min(hi, lo + 4) if col == 1 else hi
+        x = lambda ep: 40 + (ep - rows[0][0]) / (rows[-1][0] - rows[0][0]) * 250
+        y = lambda v: 140 - (min(v, top) - lo) / (top - lo) * 115
+        pts = " ".join(f"{x(r[0]):.1f},{y(r[col]):.1f}" for r in rows)
+        dots = "".join(f'<circle cx="{x(r[0]):.1f}" cy="{y(r[col]):.1f}" r="3.5"><title>epoch {r[0]}: {fmt.format(r[col])}</title></circle>' for r in rows)
+        return f'<figure style="--h:{colour}"><figcaption>{e(title)}</figcaption><svg viewBox="0 0 300 165" role="img" aria-label="{e(title)}: {fmt.format(vals[0])} at the first logged epoch, {fmt.format(vals[-1])} at the last"><path d="M40 20V140H292"/><polyline points="{pts}"/>{dots}<text x="40" y="158">epoch {rows[0][0]}</text><text x="292" y="158" text-anchor="end">{rows[-1][0]}</text><text x="44" y="18">{fmt.format(vals[0])} → {fmt.format(vals[-1])}</text></svg></figure>'
+    panels = ""
+    for key, hidden, note in (("multi", "", "Validation loss stays near 4.1 × 10¹¹ for 31 epochs: log outputs are compared with raw prices. This flat line is the bug."),
+                              ("base", " hidden", "Both losses fall here, but the inputs include the leaked column, so the fall proves nothing about real accuracy.")):
+        rows = runs[key]
+        panels += f'<div class="run-panel" data-run="{key}"{hidden}><div class="plots">{chart(rows, 1, "Training loss" + (" (first value off the chart)" if key == "multi" else ""), "#4dd8ff", "{:.3f}")}{chart(rows, 2, "Validation loss", "#ff7ab6", "{:,.3f}" if key == "base" else "{:.3e}")}</div><p class="note">{e(note)}</p></div>'
+    return f'<div class="station"><div class="tabs" role="group" aria-label="Model"><button type="button" value="multi" aria-pressed="true">Image + table</button><button type="button" value="base" aria-pressed="false">Table only</button></div>{panels}</div>'
