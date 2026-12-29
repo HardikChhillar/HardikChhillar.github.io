@@ -4,10 +4,10 @@ import components as C
 from flows import FLOWS, BUBBLES
 
 def render(projects, gh, resume):
-    hero = f'''<section class="hero"><canvas id="rain" aria-hidden="true"></canvas><div class="pitch"><p class="eyebrow">APPLIED AI ENGINEER · IIT ROORKEE</p><h1>Turning messy real-world workflows into <em>intelligent systems.</em></h1>
+    hero = f'''<section class="hero"><div class="campus" aria-hidden="true"></div><canvas id="stars" aria-hidden="true"></canvas><canvas id="rain" aria-hidden="true"></canvas><div class="pitch"><p class="eyebrow">APPLIED AI ENGINEER · IIT ROORKEE</p><h1>Turning messy real-world workflows into <em>intelligent systems.</em></h1>
 <p class="lead">I build practical AI systems across local LLMs, document intelligence, machine learning and geospatial analytics — combining software engineering with real-world domain understanding.</p>
 <p class="cta"><a class="btn solid" href="#dashboard">Explore engineering</a><a class="btn" href="{resume}" download>Download résumé</a><a class="btn" href="{gh.rstrip("/")}">GitHub</a><a class="btn" href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a></p></div>
-<figure class="portrait"><canvas id="face" data-src="assets/hardik.jpg" role="button" tabindex="0" aria-pressed="false" aria-label="Hardik Chhillar, drawn in coloured code characters. Press to switch to the photo."></canvas><figcaption><b>Hardik Chhillar</b> · move over me · press for the photo<br>Looking for remote AI Engineer and Forward Deployed Engineer roles.</figcaption></figure></section>'''
+<figure class="portrait"><canvas id="face" data-src="assets/hardik.jpg" role="button" tabindex="0" aria-pressed="false" aria-label="Hardik Chhillar, close-up drawn in code. Press to switch between code, pixels and photo."></canvas><figcaption><b>Hardik Chhillar</b> · move over me · press: code, pixels, photo<br>Looking for remote AI Engineer and Forward Deployed Engineer roles.</figcaption></figure></section>'''
     names = {p["slug"]: p["name"] for p in projects}
     play = f'''<h2 id="matrix">Project matrix: what calls what</h2><p class="note">Pick a project, watch the request travel, press any box or call.</p>{C.live_map([p["slug"] for p in projects], FLOWS)}
 <h2>Code bubbles</h2>{C.bubbles(BUBBLES, names)}

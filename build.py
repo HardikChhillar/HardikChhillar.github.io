@@ -32,7 +32,7 @@ def page(path, title, description, body):
 <main id="main">{body}</main>
 <footer id="contact"><h2>Hardik Chhillar</h2><p>Applied AI Engineer · AI Engineer · Forward Deployed Engineer</p><p class="lead">I am interested in building reliable AI applications, solving difficult real-world problems and working with engineering teams that ship practical products.</p>
 <p class="cta"><a class="btn solid" href="mailto:hardik@ar.iitr.ac.in">hardik@ar.iitr.ac.in</a><a class="btn" href="{GH.rstrip("/")}">GitHub</a><a class="btn" href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a><a class="btn" href="{up}{RESUME}" download>Download résumé</a></p></footer>
-<script src="{up}js/site.js"></script><script src="{up}js/live.js"></script></body></html>
+<script src="{up}js/site.js"></script><script src="{up}js/live.js"></script><script src="{up}js/fx.js"></script></body></html>
 ''')
 
 def case_study(p):

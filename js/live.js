@@ -118,11 +118,13 @@
       const d = Math.min(devicePixelRatio, 2), w = face.clientWidth, h = face.clientHeight;
       face.width = w * d; face.height = h * d;
       const x = face.getContext('2d'); x.scale(d, d);
-      const crop = [img.width * .25, img.height * .05, img.width * .5, img.height * .5];
+      const crop = [img.width * .31, img.height * .06, img.width * .38, img.height * .38];
+      const code = "def match(item):score=0.7*semantic+0.3*fuzzy;return top(score,k=5)#";
       const cols = Math.min(120, Math.round(w / 3.4)), rows = Math.round(cols * h / w * .62), off = document.createElement('canvas'); off.width = cols; off.height = rows;
       const o = off.getContext('2d'); o.drawImage(img, ...crop, 0, 0, cols, rows);
       let px;
       try { px = o.getImageData(0, 0, cols, rows).data; } catch { x.drawImage(img, ...crop, 0, 0, w, h); return; }
+      const blocks = document.createElement('canvas'); blocks.width = 40; blocks.height = 50; blocks.getContext('2d').drawImage(img, ...crop, 0, 0, 40, 50);
       const dots = [];
       for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
         const k = (j * cols + i) * 4, [r, g, b] = [px[k], px[k + 1], px[k + 2]], v = (r * .3 + g * .59 + b * .11) / 255;
@@ -131,28 +133,29 @@
         const fade = Math.max(.13, Math.min(1, (1.15 - Math.min(head, body)) * 3.5));
         if (v < .05) continue;
         const hx = (i + .5) * w / cols, cell = w / cols, hy = (j + .8) * h / rows, up = (c) => Math.max(0, Math.min(255, Math.round((c - 110) * 1.35 + 112)));
-        dots.push({ size: cell, hx, hy, x: hx, y: hy, c: `rgba(${up(r)},${up(g)},${up(b)},${fade})`, s: '.:-=+*o#%&@'[Math.min(10, v * 12 | 0)] });
+        dots.push({ size: cell, hx, hy, x: hx, y: hy, c: `rgba(${up(r)},${up(g)},${up(b)},${fade})`, s: code[dots.length % code.length] });
       }
-      let mx = -999, my = -999, photo = false, seen = true;
+      let mx = -999, my = -999, mode = 0, seen = true; // 0 code, 1 pixels, 2 photo
       x.font = `bold ${w / cols * 1.55}px monospace`; x.textAlign = 'center';
       const paint = () => {
         x.clearRect(0, 0, w, h);
-        if (photo) { x.drawImage(img, ...crop, 0, 0, w, h); return; }
+        if (mode === 2) { x.drawImage(img, ...crop, 0, 0, w, h); return; }
+        if (mode === 1) { x.imageSmoothingEnabled = false; x.drawImage(blocks, 0, 0, w, h); x.imageSmoothingEnabled = true; return; }
         for (const p of dots) {
           const dx = p.x - mx, dy = p.y - my, dist = Math.hypot(dx, dy);
           if (dist < 55 && dist > 0) { const f = (55 - dist) / 9; p.x += dx / dist * f; p.y += dy / dist * f; }
           p.x += (p.hx - p.x) * .09; p.y += (p.hy - p.y) * .09;
-          x.fillStyle = dist < 55 ? '#4dd8ff' : p.c; x.globalAlpha = .55; x.fillRect(p.x - p.size / 2, p.y - p.size * .8, p.size * .86, p.size * .86); x.globalAlpha = 1; x.fillText(p.s, p.x, p.y);
+          x.fillStyle = dist < 55 ? '#4dd8ff' : p.c; x.globalAlpha = .78; x.fillRect(p.x - p.size / 2, p.y - p.size * .8, p.size * .86, p.size * .86); x.globalAlpha = 1; x.fillText(p.s, p.x, p.y);
         }
       };
       paint();
       face.addEventListener('pointermove', (e) => { const r = face.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
       face.addEventListener('pointerleave', () => { mx = my = -999; });
-      const toggle = () => { photo = !photo; face.setAttribute('aria-pressed', photo); paint(); };
+      const toggle = () => { mode = (mode + 1) % 3; face.setAttribute('aria-pressed', mode > 0); paint(); };
       face.addEventListener('click', toggle);
       face.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
       watch(face, (v) => { seen = v; });
-      if (!calm) requestAnimationFrame(function loop() { if (seen && !photo) paint(); requestAnimationFrame(loop); });
+      if (!calm) requestAnimationFrame(function loop() { if (seen && !mode) paint(); requestAnimationFrame(loop); });
     };
     img.src = face.dataset.src;
   }
