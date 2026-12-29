@@ -52,18 +52,18 @@
  ],
  "price": [
   [
-   "y_train_log = np.log1p(y_train)\ny_val_log = np.log1p(y_val)",
-   "cell 8",
+   "df_engineered['price_per_sqft'] = df_engineered[price_col] / df_engineered['sqft_living']",
+   "cell 3",
+   ""
+  ],
+  [
+   "    torch.FloatTensor(y_val).unsqueeze(1)",
+   "cell 11",
    ""
   ],
   [
    "X_train_scaled = scaler.fit_transform(X_train)\nX_val_scaled = scaler.transform(X_val)",
    "cell 7",
-   ""
-  ],
-  [
-   "    if avg_val_loss < best_val_loss:\n        best_val_loss = avg_val_loss\n        best_model_state = model.state_dict().copy()\n        epochs_no_improve = 0\n        print(f\"  \u2192 New best model! (Val Loss: {best_val_loss:.6f})\")\n    else:\n        epochs_no_improve += 1\n        if epochs_no_improve >= patience:\n            print(f\"\\nEarly stopping triggered after {epoch+1} epochs\")\n            print(f\"Best validation loss: {best_val_loss:.6f}\")\n            break\n",
-   "cell 12",
    ""
   ]
  ],

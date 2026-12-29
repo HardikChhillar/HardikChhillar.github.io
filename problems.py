@@ -1,6 +1,6 @@
 """The technical problems shown on each project page. Every `how` must match the excerpt next to it.
 signal = (name, what happens) steps; `fix` is the step where the problem is solved."""
-import json, pathlib
+import json, pathlib, subprocess
 from html import escape as e
 
 DOCS = pathlib.Path.home() / "Documents"
@@ -8,9 +8,9 @@ CACHE = pathlib.Path(__file__).parent / "problems.json"
 T, I = "Desktop Itms 2", "Desktop Items"
 # slug: (local repo folder, GitHub repo, commit)
 REPO = {"spine": (f"{T}/boq_engine", "project_spine", "97d7260"), "saathi": (f"{T}/Saathi", "Saathi", "de84d54"),
-        "shramsetu": (f"{T}/ShramSetu", "ShramSetu", "ed21e73"), "rate-matching": (f"{I}/BOQ_LLM", "fastapiboqmatcher", "2b9d97c"),
+        "shramsetu": (f"{T}/ShramSetu", "ShramSetu", "ed21e73"), "rate-matching": (f"{I}/BOQ_LLM", "fastapiboqmatcher", "fdb5452"),
         "price": (f"{I}/CDC_PROJECT", "SIB_Based_PropertyPricePredictor", "4d6ea70"), "heat": (f"{I}/Heat_energy_analysis", "mumbai-heat-risk", "HEAD")}
-RM = "rate-matching-system/backend/backup_main.py"
+RM = "rate-matching-system/backend/main.py"
 
 def P(title, problem, how, file, start, count, example, signal, fix):
     return dict(title=title, problem=problem, how=how, file=file, start=start, count=count, example=example, signal=signal, fix=fix)
@@ -47,15 +47,15 @@ ALL = {
     "Units are normalised. If they differ, the rate is converted and the conversion is logged.", RM, "                        query_unit_norm = normalize", 21,
     "dataset in Sqmtr, request in sft", [("Match", "A priced item is found."), ("Compare units", "Names are normalised."), ("Convert", "The rate is converted and logged."), ("Filled file", "The rate matches the unit asked for.")], 2)],
  "price": [
-  P("A few expensive homes dominate training", "House prices are very uneven, so large values swamp the error.",
-    "The model learns the logarithm of price.", "src/model_training.ipynb", "y_train_log = np.log1p", 2,
-    "one mansion among ordinary homes", [("Prices", "A long tail of high values."), ("log1p", "The scale is compressed."), ("Train", "Errors are more even."), ("expm1", "Predictions return to currency.")], 1),
+  dict(P("The sale price leaks into the inputs", "price_per_sqft is computed as price divided by living area, and the model receives it together with living area.",
+    "Remove every column derived from the price, rebuild the features and retrain. The reported score cannot be used until then.", "src/preprocessing_data_image.ipynb", "df_engineered['price_per_sqft'] =", 1,
+    "price_per_sqft × sqft_living = the answer", [("Sale price", "The value to predict."), ("New column", "price divided by living area."), ("Model input", "Both columns go in."), ("Score", "Looks learned, but the answer was supplied.")], 1), open=True),
+  dict(P("Validation loss compares two different scales", "The model trains on log price, but the loader used during training holds raw prices.",
+    "Build the validation loader from the log values, then early stopping and the learning-rate schedule can work.", "src/model_training.ipynb", "torch.FloatTensor(y_val).unsqueeze(1)", 1,
+    "validation loss stays near 413,644,000,000", [("Model output", "A log price, about 13."), ("Target", "A raw price, hundreds of thousands."), ("Loss", "Huge and almost constant."), ("Early stop", "Stops on noise at epoch 31.")], 1), open=True),
   P("Validation data leaking into scaling", "Fitting the scaler on all rows lets the model see hints about validation data.",
     "The scaler is fitted on the training split only, then applied to validation.", "src/model_training.ipynb", "X_train_scaled = scaler.fit_transform", 2,
-    "validation rows with unusual values", [("Split", "Train and validation are separated."), ("Fit on train", "Only training rows set the scale."), ("Apply", "Validation is transformed, not fitted."), ("Score", "The number is fairer.")], 1),
-  P("Training runs past its best point", "After a while the network memorises the training rows.",
-    "Training stops after 15 epochs without a better validation loss, and the best weights are kept.", "src/model_training.ipynb", "if avg_val_loss < best_val_loss", 12,
-    "validation loss stops falling", [("Epoch", "One pass over the data."), ("Validate", "Loss is measured."), ("Patience", "Fifteen poor epochs stop training."), ("Best model", "The best checkpoint is used.")], 2)],
+    "validation rows with unusual values", [("Split", "Train and validation are separated."), ("Fit on train", "Only training rows set the scale."), ("Apply", "Validation is transformed, not fitted."), ("Model", "Scale carries no validation hints.")], 1)],
  "heat": [
   P("Too many buildings to compare", "272,471 separate records do not show where risk gathers.",
     "Buildings are grouped into grid cells and summarised.", "python.ipynb", "df['grid_id']", 12,
@@ -87,7 +87,10 @@ def excerpt(slug, p):
                 if line.strip().startswith(p["start"]):
                     return "\n".join(src[i:i + p["count"]]), f"cell {n}", ""
     else:
-        src = path.read_text().split("\n")
+        if p["file"] == RM:  # the maintained file is newer than the local checkout
+            src = subprocess.check_output(["git", "-C", str(DOCS / REPO[slug][0]), "show", f"{REPO[slug][2]}:{RM}"], text=True).split("\n")
+        else:
+            src = path.read_text().split("\n")
         for i, line in enumerate(src):
             if line.startswith(p["start"]):
                 return "\n".join(src[i:i + p["count"]]).rstrip(), f"lines {i + 1}-{i + p['count']}", f"#L{i + 1}-L{i + p['count']}"
@@ -100,18 +103,13 @@ def data():
 
 def section(slug, gh):
     _, repo, commit = REPO[slug]
-    out = '<h2>Problems solved</h2><ol class="jump">' + "".join(f'<li><a href="#p{i}">{e(p["title"])}</a></li>' for i, p in enumerate(ALL[slug], 1)) + "</ol>"
+    out = '<ol class="jump">' + "".join(f'<li><a href="#p{i}">{e(p["title"])}</a></li>' for i, p in enumerate(ALL[slug], 1)) + "</ol>"
     for i, (p, (code, where, anchor)) in enumerate(zip(ALL[slug], data()[slug]), 1):
         steps = "".join(f'<li class="{"fix" if n == p["fix"] else "after" if n > p["fix"] else "before"}"><button type="button" data-say="{e(say)}"><b>{e(name)}</b><span>{e(say)}</span></button></li>' for n, (name, say) in enumerate(p["signal"]))
         link = f'<a href="{gh}{repo}/blob/{commit}/{p["file"]}{anchor}">{e(p["file"])}</a>' if commit else f'{e(p["file"])}<br>on my Mac, not yet on GitHub'
         source = "From my repo" if commit else "From my local notebook"
-        out += f'''<article class="problem" id="p{i}"><h3><em>{i:02}</em> {e(p["title"])}</h3>
-<dl><div class="bad"><dt>Problem</dt><dd>{e(p["problem"])}</dd></div><div><dt>Where</dt><dd>{link}<br>{where}</dd></div><div class="good"><dt>How</dt><dd>{e(p["how"])}</dd></div></dl>
+        out += f'''<article class="problem{" open" if p.get("open") else ""}" id="p{i}"><h3><em>{i:02}</em> {e(p["title"])}{' <span class="status warn">Open fault</span>' if p.get("open") else ""}</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>{e(p["problem"])}</dd></div><div><dt>Where</dt><dd>{link}<br>{where}</dd></div><div class="good"><dt>{"Fix needed" if p.get("open") else "How"}</dt><dd>{e(p["how"])}</dd></div></dl>
 <div class="signal"><p class="note">Signal path · example input (illustrative): {e(p["example"])}</p><ol>{steps}</ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
 <div class="term"><div class="term-bar"><span>{source} · {e(p["file"])} · {where}</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>{e(code)}</code></pre></div></article>'''
     return out
-
-def board():
-    return '<h2 id="problems">Technical problems solved</h2><div class="board">' + "".join(
-        f'<a class="reveal" href="work/{s}.html#p{i}"><small>{e(s.replace("-", " "))}</small><b>{e(p["title"])}</b><span>{e(p["how"])}</span></a>'
-        for s, ps in ALL.items() for i, p in enumerate(ps, 1)) + "</div>"

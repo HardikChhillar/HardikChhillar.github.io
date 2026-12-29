@@ -1,0 +1,29 @@
+{
+ "query": "Providing and fixing reinforced concrete M25 for columns",
+ "rows": [
+  [
+   "Reinforced cement concrete M25 in slabs and beams",
+   0.668,
+   0.687,
+   0.674
+  ],
+  [
+   "P/F RCC M25 grade in columns including curing",
+   0.668,
+   0.593,
+   0.645
+  ],
+  [
+   "Brick masonry wall 230 mm thick in cement mortar",
+   0.357,
+   0.386,
+   0.366
+  ],
+  [
+   "Plain cement concrete levelling course under footings",
+   0.3,
+   0.447,
+   0.344
+  ]
+ ]
+}

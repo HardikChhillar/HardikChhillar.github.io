@@ -1,59 +1,59 @@
-"""Home page markup. build.py imports render()."""
+"""Home page. build.py imports render()."""
 from html import escape as e
-from problems import board
+import components as C
 
-def render(projects, gh):
-    hero = '''<section class="stage" id="top"><canvas id="rain" aria-hidden="true"></canvas><canvas id="globe" aria-hidden="true"></canvas>
-<p class="kicker">AI ENGINEER · PYTHON DEVELOPER · IIT ROORKEE</p>
-<h1 class="name"><span>HARDIK</span></h1>
-<p class="tagline">I build AI that holds up in <em>messy, real-world work.</em></p>
-<a class="btn solid" href="#work">Explore my work »</a>
-<aside class="now"><img src="assets/hardik.jpg" width="800" height="1000" alt="Hardik Chhillar"><div><small>// CURRENTLY</small><p>Looking for remote <b>Forward Deployed</b> or <b>AI Engineer</b> roles.</p></div></aside>
-<aside class="caps">
-<div><b>LOCAL LLM APPS</b><span>Private. Structured. Tested.</span></div>
-<div><b>CONSTRUCTION AI</b><span>Drawings to BOQ to site.</span></div>
-<div><b>DATA AND ML</b><span>Maps, images, predictions.</span></div></aside>
-<p class="boot" aria-hidden="true">&gt; initializing portfolio<br>&gt; loading work .................... ok</p></section>'''
+def render(projects, gh, resume):
+    hero = f'''<section class="hero"><div><p class="eyebrow">APPLIED AI ENGINEER · IIT ROORKEE</p><h1>Turning messy real-world workflows into intelligent systems.</h1>
+<p class="lead">I build practical AI systems across local LLMs, document intelligence, machine learning and geospatial analytics — combining software engineering with real-world domain understanding.</p>
+<p class="cta"><a class="btn solid" href="#dashboard">Explore engineering</a><a class="btn" href="{resume}" download>Download résumé</a><a class="btn" href="{gh.rstrip("/")}">GitHub</a><a class="btn" href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a></p></div>
+<aside class="sheet"><div class="who"><img src="assets/hardik.jpg" width="800" height="1000" alt="Hardik Chhillar"><p><b>Hardik Chhillar</b><br>Looking for remote AI Engineer and Forward Deployed Engineer roles.</p></div>
+<h2>Why architecture helps</h2><ul><li><b>Drawings and measurements</b> → floor-plan actions, takeoff</li><li><b>Estimation and billing</b> → BOQ rate matching</li><li><b>Site operations</b> → planning and daily reporting software</li><li><b>Spatial data</b> → urban heat analysis</li></ul></aside></section>'''
 
-    stats = [
-      (472, "", "Spine tests passing", "2 more fail. My run, 29 Dec 2026.", gh+"project_spine", "repo"),
-      (16, "/18", "Local model accuracy", "qwen3:4b on unseen floor-plan requests.", gh+"project_spine#readme", "benchmark note"),
-      (272471, "", "Buildings analysed", "Mumbai heat-risk study.", gh+"mumbai-heat-risk", "notebooks"),
-      (0.82, "", "R² on house prices", "Property data plus satellite images.", gh+"SIB_Based_PropertyPricePredictor", "repo"),
-      (36, "", "Saathi tests passing", "0 failed. My run, 29 Dec 2026.", gh+"Saathi", "repo"),
-      (23, "K+", "Clean traffic records", "From 70K+ map API logs, IIT Bombay.", None, "from my résumé"),
+    m = lambda **k: k
+    metrics = [
+      m(value="272,471", count=272471, state="ok", badge="Verified · analysis", name="Building records analysed", means="Buildings aggregated into 27,789 grid cells for a heat-risk score.", project="Urban heat risk", link="work/heat.html",
+        facts=[("Source", "Output of the analysis notebook"), ("Sample", "272,471 buildings, Mumbai"), ("Type", "Analysis experiment")]),
+      m(value="23,326", count=23326, state="ok", badge="Verified · dataset", name="Clean traffic records", means="Parsed from 70,401 lines of Maps API logs on five routes.", project="Traffic analysis", link="work/traffic.html",
+        viz=C.bar([(23326, "a", "kept"), (47075, "off", "removed")], "23,326 of 70,401 lines kept"), facts=[("Source", "Recounted from the parsed dataset and the log"), ("Period", "21 Aug to 12 Sep 2025"), ("Type", "Internship result, IIT Bombay")]),
+      m(value="16/18", state="ok", badge="Reproduced · small set", name="Local-model floor-plan evaluation", means="Unusual requests read correctly by qwen3:4b. A small smoke test, not general accuracy.", project="Spine", link="work/spine.html",
+        viz=C.ring(16, 18), facts=[("Source", "tools/chat_bench.py, rerun 29 Dec 2026"), ("Sample", "18 sentences"), ("Misses", "2, both would have made a different change"), ("Type", "Experiment")]),
+      m(value="472 / 2", state="mixed", badge="2 failing", name="Tests passing / failing", means="Current Spine test suite.", project="Spine", link="work/spine.html",
+        viz=C.bar([(472, "a", "472 passed"), (2, "bad", "2 failed")], "472 passed, 2 failed"), facts=[("Source", "pytest, run 29 Dec 2026"), ("Note", "Working copy with uncommitted changes"), ("Type", "Test result")]),
+      m(value="60%", state="reported", badge="Reported · not verified", name="Less manual BOQ and billing effort", means="From automating quantity and billing workflows.", project="BOQ automation", link="work/rate-matching.html",
+        facts=[("Source", "My own figure from the internship"), ("Method", "No measurement is available here"), ("Type", "Internship result, Chaabee")]),
+      m(value="0.82", struck=True, state="withdrawn", badge="Withdrawn", name="R² for house-price prediction", means="My audit found the price inside one input, so this score does not count.", project="Price prediction", link="work/price.html",
+        facts=[("Source", "Training notebook output"), ("Fault", "price_per_sqft = price ÷ living area was a feature"), ("Sample", "4,912 validation rows")]),
     ]
-    tiles = "".join(f'<article class="tile reveal"><b data-to="{n}" data-suffix="{s}">{n:,}{s}</b><h3>{e(t)}</h3><p>{e(d)}</p>' + (f'<a href="{u}">Source: {l} ↗</a>' if u else f'<small>{l}</small>') + '</article>' for n, s, t, d, u, l in stats)
 
-    pillars = [
-      ("01", "BUILD<br>INTELLIGENCE", "Construction planning software that goes from a floor plan to quantities, schedule and site report.", "PYTHON · FASTAPI · SQLITE · GEOMETRY ENGINE · BOQ", "work/spine.html"),
-      ("02", "LOCAL<br>MINDS", "Language models kept on a short leash: fixed actions, JSON schemas, and code that does the real work.", "OLLAMA · CLAUDE · OPENAI API · STRUCTURED OUTPUTS · EVALUATION", "work/saathi.html"),
-      ("03", "SIGNAL<br>FROM NOISE", "Raw logs, building records and satellite images turned into numbers people can act on.", "PANDAS · GEOPANDAS · FOLIUM · PYTORCH · SCIKIT-LEARN", "work/heat.html"),
+    featured = "".join(f'''<a class="project reveal" href="work/{p["slug"]}.html"><p class="eyebrow">{i:02} · {e(p["kind"])}</p><h3>{e(p["name"])} <span class="status {p["status"].lower()}">{p["status"]}</span></h3>
+<p class="plain">{e(p["plain"])}</p><p class="eng">{e(p["eng"])}</p><ol class="mini">{"".join(f'<li class="{k}">{e(n)}</li>' for n, _, k in p["arch"])}</ol><p>{"".join(f'<span class="tag">{e(s)}</span>' for s in p["stack"])}</p><b>Open case study →</b></a>''' for i, p in enumerate(projects, 1))
+
+    more = f'''<div class="cards"><article class="decision"><h3>AI Video Studio</h3><p>Two-person project. I built keyframe generation, Hindi, Hinglish and English voiceover, final assembly, and a cloud job queue with a GPU worker. The repository is private.</p></article>
+<a class="decision" href="{gh}local-ai-studio"><h3>Local AI Studio ↗</h3><p>Local chat, document retrieval and agent tools. 63 tests pass, 1 fails, 2 skipped.</p></a><a class="decision" href="{gh}terrain-simulation"><h3>Terrain simulation ↗</h3><p>Water flow and snow on contour-map terrain.</p></a></div>'''
+
+    cols = [(p["slug"], n, f'work/{p["slug"]}.html') for p, n in zip(projects, ["Spine", "BOQ", "Price", "Heat", "Traffic", "Saathi", "Shram", "Build"])]
+    cols.append(("studio", "AI Studio", gh + "local-ai-studio"))
+    A, I = "Applied in projects", "Used in internship"
+    S = lambda *x: x
+    groups = [
+      ("AI and LLM systems", [S("Ollama", "Local models for reading requests and drafting", ["spine", "saathi", "studio"], A), S("Structured outputs", "Model replies forced into schemas", ["spine", "saathi"], A), S("OpenAI API", "Final selection among candidates", ["rate-matching"], A), S("Claude Code CLI", "Schema-bound calls without a stored key", ["saathi"], A),
+                              S("Retrieval (RAG)", "Chunking, embeddings and vector search over documents", ["studio"], A), S("Agent tooling", "LangChain tools and planning, tested with a scripted model", ["studio"], A), S("Sentence Transformers", "Semantic matching of descriptions", ["rate-matching"], A)]),
+      ("Machine learning", [S("PyTorch", "Two-branch regression network", ["price"], A), S("scikit-learn", "Scaling, splits, similarity", ["price", "heat", "rate-matching"], A)]),
+      ("Backend and API engineering", [S("FastAPI", "Services and upload endpoints", ["spine", "rate-matching", "shramsetu", "buildsight", "studio"], A), S("SQLite", "Local storage", ["spine", "saathi", "buildsight"], A), S("PostgreSQL", "Storage and advisory locks", ["shramsetu"], A), S("TypeScript / Node", "Server and browser app without a build step", ["saathi"], A)]),
+      ("Data engineering", [S("Pandas", "Cleaning and aggregation", ["traffic", "heat", "rate-matching", "price"], A), S("ETL and log parsing", "Logs to structured records", ["traffic"], I), S("GeoPandas", "Location features during preprocessing", ["price"], A), S("Folium", "Interactive maps", ["heat"], A)]),
+      ("Computer vision and multimodal AI", [S("ResNet50 features", "Satellite image embeddings", ["price"], A), S("Diffusion keyframes", "In the two-person AI Video Studio (private)", [], A)]),
+      ("Software engineering", [S("Automated testing", "Pytest and node:test", ["spine", "saathi", "studio", "shramsetu"], A), S("Docker Compose", "One-command environment", ["shramsetu"], A), S("Security basics", "Address checks, keyed hashes, redaction, audit chain", ["spine", "shramsetu"], A)]),
     ]
-    pill = "".join(f'<a class="pillar reveal" href="{u}"><span class="num">{n}</span><h3>{t}</h3><p>{e(d)}</p><small>{e(s)}</small></a>' for n, t, d, s, u in pillars)
 
-    cards = "".join(f'<a class="project reveal" href="work/{p["slug"]}.html"><span class="idx">{i:02}</span><div><h3>{e(p["name"])}</h3><p class="pitch">{e(p["line"])}</p><p>{e(p["plain"])}</p>' + "".join(f'<span class="tag">{e(k)}</span>' for k, _ in p["stack"]) + '</div><span class="go">↗</span></a>' for i, p in enumerate(projects, 1))
-    more = [("local-ai-studio", "Local AI Studio", "Local-first chat, document search and BOQ assistant."), ("buildsight", "BuildSight", "Takeoff from drawings to a draft BOQ."), ("terrain-simulation", "Terrain simulation", "Water flow and snow on contour-map terrain.")]
-    mini = "".join(f'<a class="card reveal" href="{gh}{r}"><h3>{e(n)}</h3><p>{e(d)}</p></a>' for r, n, d in more)
+    path = [("SEP–OCT 2025", "Research Assistant Intern", "IIT Bombay, Mumbai", ["Built a pipeline turning 70K+ Maps API log lines into 23K+ clean records.", "Analysed delay and speed on five Mumbai routes."]),
+            ("JAN–JUL 2025", "Software Developer Intern", "Chaabee, Gurgaon", ["Automated bill-of-quantities and billing workflows (reported: 60% less manual effort).", "Built cost estimates, progress dashboards and delay forecasts."]),
+            ("2021–2026", "Bachelor of Architecture and Planning", "IIT Roorkee", ["President of the Student Activity Council.", "Drawings, measurement, planning and site work: the problems I now build software for."])]
 
-    words = "LOCAL LLM APPS — CONSTRUCTION AI — STRUCTURED OUTPUTS — GEOSPATIAL ANALYSIS — COMPUTER VISION — FASTAPI — "
-    career = [
-      ("SEP — OCT 2025", "Research Assistant Intern", "IIT Bombay · Mumbai", "Built pipelines from Google Maps API logs and measured peak delays of +23 minutes across 5 routes."),
-      ("JAN — JUL 2025", "Software Developer Intern", "Chaabee · Gurgaon", "Automated bill-of-quantities and billing work, cutting manual effort by 60%."),
-      ("2021 — 2026", "IIT Roorkee", "Bachelor of Architecture and Planning", "President of the Student Activity Council."),
-    ]
-    line = "".join(f'<li class="reveal"><small>{d}</small><h3>{e(t)}</h3><b>{e(o)}</b><p>{e(x)}</p></li>' for d, t, o, x in career)
-
-    body = f'''<h2 id="stats">By the numbers</h2><div class="tiles">{tiles}</div>
-<div class="marquee" aria-hidden="true"><div><span>{words}</span><span>{words}</span></div></div>
-<h2 id="pillars">What I build</h2><div class="pillars">{pill}</div>
-{board()}
-<h2 id="work">Selected projects</h2>{cards}
-<div class="card reveal"><h3>AI Video Studio</h3><p>Two-person project. I built keyframe generation, Hindi, Hinglish and English voiceover, final assembly, and a cloud job queue with a GPU worker.</p></div>
-<h2>More on GitHub</h2><div class="grid">{mini}</div>
-<h2 id="path">Career log</h2><div class="career"><ol class="time">{line}</ol><figure><canvas id="face" data-src="assets/hardik.jpg" role="img" aria-label="Portrait of Hardik drawn in text characters"></canvas><figcaption>HARDIK.EXE // IDENTITY</figcaption></figure></div>
-<p class="note">Internship figures are as reported on my résumé.</p>
-<h2>Skills</h2><table><tr><td>Languages</td><td>Python, SQL, JavaScript, HTML/CSS, R</td></tr><tr><td>AI and LLMs</td><td>OpenAI API, Claude API, Ollama, structured outputs, evaluation, embedding search</td></tr><tr><td>Machine learning</td><td>PyTorch, TensorFlow, Keras, Scikit-learn, OpenCV, NLTK</td></tr><tr><td>Apps and data</td><td>FastAPI, Flask, React, Node.js, SQLite, Docker, Google Cloud, Pandas, GeoPandas</td></tr></table>
-<h2 id="song">Off the clock</h2><div class="song reveal"><img src="assets/song-cover.jpg" width="480" height="480" alt="Cover art for Hoja Crazzy" loading="lazy"><div><h3>Hoja Crazzy</h3><p>A song I wrote. I also write poetry, performed with the Dramatics Society at Inter-IIT events and trek with the Himalayan Explorers Club.</p><audio controls preload="none" src="assets/hoja-crazzy.m4a"></audio></div></div>
-<section class="finale reveal"><p>GOT A MESSY WORKFLOW?</p><p><em>LET'S FIX IT.</em></p><a class="btn solid" href="mailto:hardik@ar.iitr.ac.in">Hire me</a><a class="btn" href="{gh.rstrip('/')}">View GitHub</a></section>'''
-    return hero, body
+    return f'''{hero}
+<h2 id="dashboard">Evidence dashboard</h2><p class="note">Each figure says where it comes from. One did not survive checking, and it stays visible.</p>{C.metric_dashboard(metrics)}
+<h2 id="work">Engineering case studies</h2><div class="projects">{featured}</div><h3>Also built</h3>{more}
+<h2 id="capabilities">Capability map</h2><p class="note">Dots link to evidence. Select a project name to highlight its skills. There are no percentage scores.</p>{C.skill_matrix(cols, groups)}
+<h3>Retrieval in Local AI Studio</h3>{C.architecture_flow([("Documents", "PDF and text files.", ""), ("Chunking", "Split into passages.", "code"), ("Embeddings", "Passages become vectors.", "model"), ("Retrieval", "Nearest passages are found.", "code"), ("Context", "Passages are added to the prompt.", "code"), ("LLM", "A local model answers.", "model"), ("Response", "Or it says the information is not there.", "code")], "Retrieval pipeline")}
+<p class="note">Tested with a stand-in embedder and a scripted model; not evaluated with a real model.</p>
+<h2 id="path">Timeline</h2><div class="split top-split">{C.timeline(path)}<figure class="portrait"><canvas id="face" data-src="assets/hardik.jpg" role="img" aria-label="Portrait of Hardik drawn in text characters"></canvas></figure></div>
+<h2>Off the clock</h2><div class="split"><img class="cover" src="assets/song-cover.jpg" width="480" height="480" alt="Cover art for Hoja Crazzy" loading="lazy"><div><h3>Hoja Crazzy</h3><p>A song I wrote. I also write poetry, performed with the Dramatics Society at Inter-IIT events and trek with the Himalayan Explorers Club.</p><audio controls preload="none" src="assets/hoja-crazzy.m4a"></audio></div></div>'''
