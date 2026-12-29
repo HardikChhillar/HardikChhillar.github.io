@@ -9,29 +9,37 @@
 <header><a href="../index.html">hardik@chhillar:~$</a><nav><a href="../index.html#stats">Stats</a><a href="../index.html#pillars">Pillars</a><a href="../index.html#work">Projects</a><a href="../index.html#path">Career</a><a href="../index.html#contact">Contact</a></nav><span class="open">OPEN TO WORK</span></header>
 <main id="main"><h1 style="margin-top:48px">Urban Heat and Energy Risk, Mumbai</h1><p>Where dense building form raises heat risk.</p>
 <div class="level" role="group" aria-label="Reading level"><button value="plain" aria-pressed="true">Plain English</button><button value="eng" aria-pressed="false">Engineer</button></div>
+<p class="note"><a href="https://github.com/HardikChhillar/mumbai-heat-risk">View the repository ↗</a></p>
 <h2>What it does</h2><p class="plain">Building records are grouped into map squares, and each square gets a heat-risk score.</p><p class="eng">272,471 buildings are aggregated into 27,789 grid cells. The score is a weighted sum of five components, min-max normalised into four bands. The weights are a modelling choice and are not validated against measured temperatures.</p>
 <h2>How it fits together</h2><ol class="flow"><li>Building records</li><li>Grid cells</li><li>Five components</li><li>Weighted score</li><li>Folium map</li></ol>
-<h2>Code</h2><div class="term"><div class="term-bar"><span>From my repo · python.ipynb · notebook cell</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>grid_fsi[&#x27;enhanced_heat_risk_score&#x27;] = (
+<h2>Problems solved</h2><ol class="jump"><li><a href="#p1">Too many buildings to compare</a></li><li><a href="#p2">Risk has more than one cause</a></li><li><a href="#p3">Tiny volumes break the ratios</a></li></ol><article class="problem" id="p1"><h3><em>01</em> Too many buildings to compare</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>272,471 separate records do not show where risk gathers.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/mumbai-heat-risk/blob/HEAD/python.ipynb">python.ipynb</a><br>cell 6</dd></div><div class="good"><dt>How</dt><dd>Buildings are grouped into grid cells and summarised.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): a dense cluster of towers</p><ol><li class="before"><button type="button" data-say="One row each."><b>Buildings</b><span>One row each.</span></button></li><li class="before"><button type="button" data-say="Each gets a map square."><b>Grid id</b><span>Each gets a map square.</span></button></li><li class="fix"><button type="button" data-say="Totals per square."><b>Aggregate</b><span>Totals per square.</span></button></li><li class="after"><button type="button" data-say="Areas can be compared."><b>Map</b><span>Areas can be compared.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · python.ipynb · cell 6</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>df[&#x27;grid_id&#x27;] = df[&#x27;grid_lat&#x27;].astype(str) + &#x27;_&#x27; + df[&#x27;grid_lon&#x27;].astype(str)
+
+# Calculate Grid-level FSI
+grid_fsi = df.groupby(&#x27;grid_id&#x27;).agg({
+    &#x27;total_built_up&#x27;: &#x27;sum&#x27;,
+    &#x27;area_in_meters&#x27;: &#x27;sum&#x27;,
+    &#x27;building_floor&#x27;: &#x27;mean&#x27;,
+    &#x27;latitude&#x27;: &#x27;mean&#x27;,
+    &#x27;longitude&#x27;: &#x27;mean&#x27;,
+    &#x27;landuse&#x27;: lambda x: x.mode()[0] if len(x.mode()) &gt; 0 else &#x27;Mixed&#x27;
+}).reset_index()
+</code></pre></div></article><article class="problem" id="p2"><h3><em>02</em> Risk has more than one cause</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>Density alone does not describe heat risk.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/mumbai-heat-risk/blob/HEAD/python.ipynb">python.ipynb</a><br>cell 15</dd></div><div class="good"><dt>How</dt><dd>Five components are combined with stated weights. The weights are a choice and are not validated against temperature.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): high floor area but low activity</p><ol><li class="before"><button type="button" data-say="Five measures per cell."><b>Components</b><span>Five measures per cell.</span></button></li><li class="fix"><button type="button" data-say="30, 25, 20, 15 and 10 percent."><b>Weights</b><span>30, 25, 20, 15 and 10 percent.</span></button></li><li class="after"><button type="button" data-say="One score."><b>Sum</b><span>One score.</span></button></li><li class="after"><button type="button" data-say="Low to very high."><b>Bands</b><span>Low to very high.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · python.ipynb · cell 15</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>grid_fsi[&#x27;enhanced_heat_risk_score&#x27;] = (
     grid_fsi[&#x27;fsi_component&#x27;] * 0.30 +
     grid_fsi[&#x27;density_component_norm&#x27;] * 0.25 +
     grid_fsi[&#x27;morphology_component&#x27;] * 0.20 +
     grid_fsi[&#x27;landuse_component_norm&#x27;] * 0.15 +
     grid_fsi[&#x27;exposure_component&#x27;] * 0.10
-)
-
-# Normalize to 0-1 scale
-enhanced_min = grid_fsi[&#x27;enhanced_heat_risk_score&#x27;].min()
-enhanced_max = grid_fsi[&#x27;enhanced_heat_risk_score&#x27;].max()
-grid_fsi[&#x27;enhanced_heat_risk_score_norm&#x27;] = (
-    (grid_fsi[&#x27;enhanced_heat_risk_score&#x27;] - enhanced_min) / (enhanced_max - enhanced_min)
-)
-
-# Create enhanced risk categories
-grid_fsi[&#x27;enhanced_risk_category&#x27;] = pd.cut(
-    grid_fsi[&#x27;enhanced_heat_risk_score_norm&#x27;],
-    bins=[0, 0.25, 0.5, 0.75, 1.0],
-    labels=[&#x27;Low&#x27;, &#x27;Medium&#x27;, &#x27;High&#x27;, &#x27;Very High&#x27;]
-)</code></pre></div><p class="note"><a href="https://github.com/HardikChhillar/mumbai-heat-risk">View the repository</a></p>
+)</code></pre></div></article><article class="problem" id="p3"><h3><em>03</em> Tiny volumes break the ratios</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>Dividing by a near-zero volume gives absurd shape values.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/mumbai-heat-risk/blob/HEAD/python.ipynb">python.ipynb</a><br>cell 22</dd></div><div class="good"><dt>How</dt><dd>The divisor is clipped to at least 1.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): a record with almost no volume</p><ol><li class="before"><button type="button" data-say="Computed per building."><b>Surface and volume</b><span>Computed per building.</span></button></li><li class="fix"><button type="button" data-say="Volume is at least 1."><b>Clip</b><span>Volume is at least 1.</span></button></li><li class="after"><button type="button" data-say="A bounded divisor."><b>Ratio</b><span>A bounded divisor.</span></button></li><li class="after"><button type="button" data-say="Used further on."><b>Cooling factor</b><span>Used further on.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · python.ipynb · cell 22</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>df[&#x27;shape_coefficient&#x27;] = df[&#x27;total_surface&#x27;] / df[&#x27;volume&#x27;].clip(lower=1)
+</code></pre></div></article>
 <h2>Why this stack</h2><table><tr><td>Pandas</td><td>Cleans and aggregates the building table.</td></tr><tr><td>Weighted scoring</td><td>Every weight can be read and argued with.</td></tr><tr><td>Folium</td><td>Interactive maps that open in a browser.</td></tr></table><h2>Proof and limits</h2><ul><li>Counts come from the project README and output files.</li></ul></main>
 <footer id="contact"><a href="mailto:hardik@ar.iitr.ac.in">hardik@ar.iitr.ac.in</a><a href="https://github.com/HardikChhillar">GitHub</a><a href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a></footer>
 <script src="../js/site.js"></script><script src="../js/home.js"></script></body></html>

@@ -9,16 +9,40 @@
 <header><a href="../index.html">hardik@chhillar:~$</a><nav><a href="../index.html#stats">Stats</a><a href="../index.html#pillars">Pillars</a><a href="../index.html#work">Projects</a><a href="../index.html#path">Career</a><a href="../index.html#contact">Contact</a></nav><span class="open">OPEN TO WORK</span></header>
 <main id="main"><h1 style="margin-top:48px">ShramSetu</h1><p>Workforce, grievance and housing platform.</p>
 <div class="level" role="group" aria-label="Reading level"><button value="plain" aria-pressed="true">Plain English</button><button value="eng" aria-pressed="false">Engineer</button></div>
+<p class="note"><a href="https://github.com/HardikChhillar/ShramSetu">View the repository ↗</a></p>
 <h2>What it does</h2><p class="plain">Tracks industrial workers&#x27; shifts, complaints and housing. The demo runs on invented data.</p><p class="eng">The excerpt removes 12-digit numbers, probably Aadhaar, from text before it is stored.</p>
 <h2>How it fits together</h2><ol class="flow"><li>Web request</li><li>FastAPI module</li><li>Redaction</li><li>Database</li></ol>
-<h2>Code</h2><div class="term"><div class="term-bar"><span>From my repo · app/core/redact.py · lines 1-8</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>import re
+<h2>Problems solved</h2><ol class="jump"><li><a href="#p1">The same punch counted twice</a></li><li><a href="#p2">ID numbers typed into free text</a></li><li><a href="#p3">Short codes can be guessed from a database copy</a></li></ol><article class="problem" id="p1"><h3><em>01</em> The same punch counted twice</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>Two gates, or a resent message, can record one worker twice at the same moment.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/ShramSetu/blob/ed21e73/app/modules/attendance/repository.py#L110-L112">app/modules/attendance/repository.py</a><br>lines 110-112</dd></div><div class="good"><dt>How</dt><dd>A database lock per worker makes punches for that person happen one at a time.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): a device resends after a network drop</p><ol><li class="before"><button type="button" data-say="A gate sends it."><b>Punch</b><span>A gate sends it.</span></button></li><li class="fix"><button type="button" data-say="A second copy has to wait."><b>Lock worker</b><span>A second copy has to wait.</span></button></li><li class="after"><button type="button" data-say="State is read safely."><b>Count</b><span>State is read safely.</span></button></li><li class="after"><button type="button" data-say="One result."><b>Attendance</b><span>One result.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · app/modules/attendance/repository.py · lines 110-112</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>def lock_worker(session: Session, worker_id: int) -&gt; None:
+    &quot;&quot;&quot;Two gates, or a repeated send, cannot count the same person at the same moment.&quot;&quot;&quot;
+    session.execute(select(func.pg_advisory_xact_lock(func.hashtext(f&quot;punch:{worker_id}&quot;))))</code></pre></div></article><article class="problem" id="p2"><h3><em>02</em> ID numbers typed into free text</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>People paste 12-digit identity numbers into notes and complaints.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/ShramSetu/blob/ed21e73/app/core/redact.py#L1-L8">app/core/redact.py</a><br>lines 1-8</dd></div><div class="good"><dt>How</dt><dd>Anything shaped like a 12-digit number is removed before saving.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): “my number is 1234 5678 9012”</p><ol><li class="before"><button type="button" data-say="A note or complaint."><b>Text</b><span>A note or complaint.</span></button></li><li class="before"><button type="button" data-say="Twelve digits are detected."><b>Pattern</b><span>Twelve digits are detected.</span></button></li><li class="fix"><button type="button" data-say="Replaced with a marker."><b>Remove</b><span>Replaced with a marker.</span></button></li><li class="after"><button type="button" data-say="The number is not stored."><b>Database</b><span>The number is not stored.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · app/core/redact.py · lines 1-8</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>import re
 
 LONG_NUMBER = re.compile(r&quot;(?&lt;!\d)\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)&quot;)
 
 
 def remove_long_numbers(text: str) -&gt; str:
     &quot;&quot;&quot;Take out 12-digit numbers, which are probably Aadhaar and must not be stored.&quot;&quot;&quot;
-    return LONG_NUMBER.sub(&quot;[number removed]&quot;, text)</code></pre></div><p class="note"><a href="https://github.com/HardikChhillar/ShramSetu">View the repository</a> · <a href="https://github.com/HardikChhillar/ShramSetu/blob/ed21e73/app/core/redact.py#L1-L8">These exact lines</a></p>
+    return LONG_NUMBER.sub(&quot;[number removed]&quot;, text)</code></pre></div></article><article class="problem" id="p3"><h3><em>03</em> Short codes can be guessed from a database copy</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>A plain hash of a 6-digit code can be reversed by trying every code.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/ShramSetu/blob/ed21e73/app/core/crypto.py#L12-L25">app/core/crypto.py</a><br>lines 12-25</dd></div><div class="good"><dt>How</dt><dd>Codes are signed with a secret key that is not in the database.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): a leaked database backup</p><ol><li class="before"><button type="button" data-say="A short code is sent."><b>OTP</b><span>A short code is sent.</span></button></li><li class="fix"><button type="button" data-say="A secret key signs it."><b>Keyed HMAC</b><span>A secret key signs it.</span></button></li><li class="after"><button type="button" data-say="Only the signature is saved."><b>Store</b><span>Only the signature is saved.</span></button></li><li class="after"><button type="button" data-say="Checked in constant time."><b>Compare</b><span>Checked in constant time.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · app/core/crypto.py · lines 12-25</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>def digest(token: str) -&gt; str:
+    &quot;&quot;&quot;For random tokens: the database never holds a value that could be used to log in.&quot;&quot;&quot;
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def sign(purpose: str, value: str) -&gt; str:
+    &quot;&quot;&quot;Keyed, so short values such as OTPs cannot be guessed from a copy of the database.&quot;&quot;&quot;
+    key = get_settings().secret_key.get_secret_value().encode()
+    return hmac.new(key, f&quot;{purpose}:{value}&quot;.encode(), hashlib.sha256).hexdigest()
+
+
+def same(a: str, b: str) -&gt; bool:
+    return hmac.compare_digest(a.encode(), b.encode())</code></pre></div></article>
 <h2>Why this stack</h2><table><tr><td>Python + FastAPI</td><td>Each area of work is its own module.</td></tr><tr><td>Alembic</td><td>Database changes are versioned.</td></tr><tr><td>Docker Compose</td><td>One command starts the whole system.</td></tr></table><h2>Run and configure</h2><pre class="cfg">cp .env.example .env              # set the password and SECRET_KEY
 docker compose up -d --build      # http://localhost:8000</pre><h2>Proof and limits</h2><ul><li>The repository has a test file for each major module. They were not run for this page.</li></ul></main>
 <footer id="contact"><a href="mailto:hardik@ar.iitr.ac.in">hardik@ar.iitr.ac.in</a><a href="https://github.com/HardikChhillar">GitHub</a><a href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a></footer>

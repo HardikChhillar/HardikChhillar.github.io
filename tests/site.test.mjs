@@ -17,3 +17,10 @@ test('local links exist and no phone number is published', () => {
     }
   }
 });
+
+test('every project page shows three problems, each with code and a signal path', () => {
+  for (const p of pages.filter((x) => x.startsWith('work/'))) {
+    const html = readFileSync(join(root, p), 'utf8');
+    for (const cls of ['class="problem"', 'class="signal"', 'class="term"']) assert.equal(html.split(cls).length - 1, 3, `${p} ${cls}`);
+  }
+});

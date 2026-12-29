@@ -9,9 +9,13 @@
 <header><a href="../index.html">hardik@chhillar:~$</a><nav><a href="../index.html#stats">Stats</a><a href="../index.html#pillars">Pillars</a><a href="../index.html#work">Projects</a><a href="../index.html#path">Career</a><a href="../index.html#contact">Contact</a></nav><span class="open">OPEN TO WORK</span></header>
 <main id="main"><h1 style="margin-top:48px">Spine</h1><p>Construction planning, from design to site report, in one local app.</p>
 <div class="level" role="group" aria-label="Reading level"><button value="plain" aria-pressed="true">Plain English</button><button value="eng" aria-pressed="false">Engineer</button></div>
+<p class="note"><a href="https://github.com/HardikChhillar/project_spine">View the repository ↗</a></p>
 <h2>What it does</h2><p class="plain">You describe a change to a floor plan in everyday English, Hindi or Hinglish. A small AI on your own computer picks from a fixed menu of changes, and ordinary code does the drawing. Nothing leaves the machine.</p><p class="eng">The local model fills a JSON schema whose room names and actions are enums, at most four actions per message. Unknown values are dropped, then code turns actions into replayable drawing operations.</p>
 <h2>How it fits together</h2><ol class="flow"><li>Message</li><li>Local model (Ollama)</li><li>Fixed action list</li><li>Geometry engine</li><li>Person saves</li></ol>
-<h2>Code</h2><div class="term"><div class="term-bar"><span>From my repo · backend/modules/planchat.py · lines 222-235</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>def by_ai(plan: Plan, text: str, said) -&gt; list[dict]:
+<h2>Problems solved</h2><ol class="jump"><li><a href="#p1">A small model invents actions</a></li><li><a href="#p2">A pasted link can reach private machines</a></li><li><a href="#p3">Someone edits history afterwards</a></li></ol><article class="problem" id="p1"><h3><em>01</em> A small model invents actions</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>A local model asked to edit a floor plan can name rooms that do not exist or changes the app cannot make.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/project_spine/blob/97d7260/backend/modules/planchat.py#L222-L235">backend/modules/planchat.py</a><br>lines 222-235</dd></div><div class="good"><dt>How</dt><dd>The reply must fit a JSON schema: room names and actions are fixed lists, at most four actions.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): “hall thoda bada karo”</p><ol><li class="before"><button type="button" data-say="Free text in English, Hindi or Hinglish."><b>Message</b><span>Free text in English, Hindi or Hinglish.</span></button></li><li class="before"><button type="button" data-say="The model reads it. Its output is not trusted yet."><b>Local model</b><span>The model reads it. Its output is not trusted yet.</span></button></li><li class="fix"><button type="button" data-say="Only known rooms and actions fit the schema."><b>Fixed lists</b><span>Only known rooms and actions fit the schema.</span></button></li><li class="after"><button type="button" data-say="Code, not the model, changes the plan."><b>Drawing code</b><span>Code, not the model, changes the plan.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · backend/modules/planchat.py · lines 222-235</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>def by_ai(plan: Plan, text: str, said) -&gt; list[dict]:
     &quot;&quot;&quot;The AI&#x27;s reading, limited to the same actions. Numbers it did not get from the person are dropped.&quot;&quot;&quot;
     names = [r.props.name for r in plan.rooms()]
     room = {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [*names, &quot;NONE&quot;]}
@@ -24,7 +28,51 @@
     out = []
     for a in (got.get(&quot;actions&quot;) or [])[:4]:
         if not isinstance(a, dict):
-            continue</code></pre></div><p class="note"><a href="https://github.com/HardikChhillar/project_spine">View the repository</a> · <a href="https://github.com/HardikChhillar/project_spine/blob/97d7260/backend/modules/planchat.py#L222-L235">These exact lines</a></p>
+            continue</code></pre></div></article><article class="problem" id="p2"><h3><em>02</em> A pasted link can reach private machines</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>If the server opens any link, a link can point back at this computer or the home network.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/project_spine/blob/97d7260/backend/core/web.py#L20-L37">backend/core/web.py</a><br>lines 20-37</dd></div><div class="good"><dt>How</dt><dd>Only https is allowed, every resolved address must be public, and the chosen address is then fixed.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): a product link that resolves to 192.168.x.x</p><ol><li class="before"><button type="button" data-say="A person pastes a product page."><b>Link</b><span>A person pastes a product page.</span></button></li><li class="before"><button type="button" data-say="The name is looked up."><b>Resolve</b><span>The name is looked up.</span></button></li><li class="fix"><button type="button" data-say="A private or multicast address is refused."><b>Public only</b><span>A private or multicast address is refused.</span></button></li><li class="after"><button type="button" data-say="The request goes to the checked address."><b>Fetch</b><span>The request goes to the checked address.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · backend/core/web.py · lines 20-37</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>def public(url: str) -&gt; tuple[str, str, str]:
+    &quot;&quot;&quot;Host, address and path of an allowed link. The address is fixed here, so the name cannot point elsewhere afterwards.&quot;&quot;&quot;
+    try:
+        u = urlsplit(url.strip())
+        host = (u.hostname or &quot;&quot;).encode(&quot;idna&quot;).decode()
+        port = u.port
+    except ValueError:
+        raise WebError(&quot;That is not a web link&quot;) from None
+    if u.scheme != &quot;https&quot; or not host or port not in (None, 443) or u.username or u.password:
+        raise WebError(&quot;Use a normal link that starts with https://&quot;)
+    try:
+        found = {i[4][0] for i in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)}
+    except OSError:
+        raise WebError(&quot;That website could not be found. Check the link and your internet.&quot;) from None
+    if not found or not all((a := ipaddress.ip_address(x.split(&quot;%&quot;)[0])).is_global and not a.is_multicast for x in found):
+        raise WebError(&quot;That link points to a private address, so it was not opened&quot;)
+    path = quote(u.path or &quot;/&quot;, safe=&quot;/%:@!$&amp;&#x27;()*+,;=-._~&quot;) + (f&quot;?{quote(u.query, safe=&#x27;/%:@!$&amp;()*+,;=-._~?&#x27;)}&quot; if u.query else &quot;&quot;)
+    return host, sorted(found, key=lambda x: &quot;:&quot; in x)[0], path</code></pre></div></article><article class="problem" id="p3"><h3><em>03</em> Someone edits history afterwards</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>Approvals and orders matter only if the record of them cannot be quietly changed.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/project_spine/blob/97d7260/backend/core/audit.py#L25-L46">backend/core/audit.py</a><br>lines 25-46</dd></div><div class="good"><dt>How</dt><dd>Each event is hashed together with the previous hash, so any later edit breaks the chain. It proves the record was not edited, not who a person is.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): an old order total changed in the database</p><ol><li class="before"><button type="button" data-say="An order is approved."><b>Action</b><span>An order is approved.</span></button></li><li class="before"><button type="button" data-say="The event is hashed with the one before."><b>Hash</b><span>The event is hashed with the one before.</span></button></li><li class="fix"><button type="button" data-say="A changed row no longer matches, and its number is reported."><b>Verify</b><span>A changed row no longer matches, and its number is reported.</span></button></li><li class="after"><button type="button" data-say="An unchanged log verifies."><b>Trust</b><span>An unchanged log verifies.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · backend/core/audit.py · lines 25-46</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>def record(con: sqlite3.Connection, user: dict, action: str, project_id: int | None = None, **payload: Any) -&gt; None:
+    &quot;&quot;&quot;Call inside tx(), so the change and its event are saved together.&quot;&quot;&quot;
+    last = con.execute(&quot;select seq, hash from audit order by seq desc limit 1&quot;).fetchone()
+    seq, prev = (last[&quot;seq&quot;] + 1, last[&quot;hash&quot;]) if last else (1, GENESIS)
+    body, ts = canonical(payload), now()
+    h = _hash(prev, seq, project_id, user[&quot;id&quot;], user[&quot;name&quot;], action, body, ts)
+    con.execute(&quot;insert into audit values(?,?,?,?,?,?,?,?,?)&quot;,
+                (seq, project_id, user[&quot;id&quot;], user[&quot;name&quot;], action, body, prev, h, ts))
+
+
+def verify(con: sqlite3.Connection) -&gt; dict:
+    prev, count = GENESIS, 0
+    for r in con.execute(&quot;select * from audit order by seq&quot;):
+        good = _hash(prev, r[&quot;seq&quot;], r[&quot;project_id&quot;], r[&quot;actor_id&quot;], r[&quot;actor&quot;], r[&quot;action&quot;], r[&quot;payload&quot;], r[&quot;created_at&quot;])
+        if r[&quot;seq&quot;] != count + 1 or r[&quot;previous_hash&quot;] != prev or r[&quot;hash&quot;] != good:
+            return {&quot;ok&quot;: False, &quot;events&quot;: count, &quot;broken_at&quot;: r[&quot;seq&quot;]}
+        prev, count = r[&quot;hash&quot;], count + 1
+    return {&quot;ok&quot;: True, &quot;events&quot;: count, &quot;broken_at&quot;: None}
+
+
+def events(con: sqlite3.Connection, project_id: int, limit: int = 200) -&gt; list[dict]:
+    rows = con.execute(&quot;select seq, actor, action, payload, created_at from audit where project_id=? order by seq desc limit ?&quot;,</code></pre></div></article>
 <h2>Why this stack</h2><table><tr><td>Python + FastAPI</td><td>One process serves the calculation engines and the browser app.</td></tr><tr><td>SQLite</td><td>A single-user local app needs a file to back up, not a database server.</td></tr><tr><td>Ollama</td><td>Client drawings and costs stay on the computer.</td></tr><tr><td>Plain JavaScript</td><td>No build step.</td></tr></table><h2>Run and configure</h2><pre class="cfg">.venv/bin/python run.py          # http://127.0.0.1:8100
 .venv/bin/python -m pytest -q    # tests
 # SPINE_MODEL picks the local model (default qwen3:4b)</pre><h2>Proof and limits</h2><ul><li>Test run on 29 December 2026: 472 passed, 2 failed.</li><li>Model benchmark of 23 December, from the project README: qwen3:4b 16 of 18 unseen sentences, qwen2.5:3b 10 of 18.</li><li>Catalog rates and rule checks are unverified samples. The app certifies nothing.</li></ul></main>

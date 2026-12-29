@@ -4,7 +4,7 @@
     python3 build.py                # after editing text in build.py
     node --test tests/*.test.mjs
 
-`snippets.json` holds the code excerpts. Delete it and run `build.py` to read them again from `~/Documents`.
+`problems.json` holds the code excerpts. Delete it and run `build.py` to read them again from `~/Documents`.
 
 ## Phases
 1. Done: home, photo, experience, skills, song.

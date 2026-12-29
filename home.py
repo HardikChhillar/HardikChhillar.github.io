@@ -1,5 +1,6 @@
 """Home page markup. build.py imports render()."""
 from html import escape as e
+from problems import board
 
 def render(projects, gh):
     hero = '''<section class="stage" id="top"><canvas id="rain" aria-hidden="true"></canvas><canvas id="globe" aria-hidden="true"></canvas>
@@ -46,6 +47,7 @@ def render(projects, gh):
     body = f'''<h2 id="stats">By the numbers</h2><div class="tiles">{tiles}</div>
 <div class="marquee" aria-hidden="true"><div><span>{words}</span><span>{words}</span></div></div>
 <h2 id="pillars">What I build</h2><div class="pillars">{pill}</div>
+{board()}
 <h2 id="work">Selected projects</h2>{cards}
 <div class="card reveal"><h3>AI Video Studio</h3><p>Two-person project. I built keyframe generation, Hindi, Hinglish and English voiceover, final assembly, and a cloud job queue with a GPU worker.</p></div>
 <h2>More on GitHub</h2><div class="grid">{mini}</div>

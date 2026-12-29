@@ -9,36 +9,58 @@
 <header><a href="../index.html">hardik@chhillar:~$</a><nav><a href="../index.html#stats">Stats</a><a href="../index.html#pillars">Pillars</a><a href="../index.html#work">Projects</a><a href="../index.html#path">Career</a><a href="../index.html#contact">Contact</a></nav><span class="open">OPEN TO WORK</span></header>
 <main id="main"><h1 style="margin-top:48px">Saathi</h1><p>A private job-search helper. It finds jobs; you apply yourself.</p>
 <div class="level" role="group" aria-label="Reading level"><button value="plain" aria-pressed="true">Plain English</button><button value="eng" aria-pressed="false">Engineer</button></div>
+<p class="note"><a href="https://github.com/HardikChhillar/Saathi">View the repository ↗</a></p>
 <h2>What it does</h2><p class="plain">It collects job listings, tracks applications and drafts documents. You check and send everything. Claude is used only if you choose it.</p><p class="eng">Claude is called through the local Claude Code login, so no API key is stored. Output must match a JSON schema, at most three calls run at once, and each call times out after five minutes.</p>
 <h2>How it fits together</h2><ol class="flow"><li>Job boards</li><li>Scoring</li><li>Draft (local or Claude)</li><li>You review</li><li>You send</li></ol>
-<h2>Code</h2><div class="term"><div class="term-bar"><span>From my repo · src/claude.ts · lines 5-32</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>export type Ask = (o: { system: string; prompt: string; schema: object; web?: boolean }) =&gt; Promise&lt;any&gt;;
-let busy = 0; const waiting: (() =&gt; void)[] = [];
+<h2>Problems solved</h2><ol class="jump"><li><a href="#p1">A rewrite adds facts that are not true</a></li><li><a href="#p2">Too many model calls at once</a></li><li><a href="#p3">One broken job board spoils the refresh</a></li></ol><article class="problem" id="p1"><h3><em>01</em> A rewrite adds facts that are not true</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>A model improving a resume line can add a number or a tool to please the job post.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/Saathi/blob/de84d54/src/resume.ts#L10-L23">src/resume.ts</a><br>lines 10-23</dd></div><div class="good"><dt>How</dt><dd>Code rejects any new number, and any tool named in the job post that the resume never mentions.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): “…cut costs 40% using Kubernetes”</p><ol><li class="before"><button type="button" data-say="The true sentence."><b>Resume line</b><span>The true sentence.</span></button></li><li class="before"><button type="button" data-say="A model reworks it."><b>Rewrite</b><span>A model reworks it.</span></button></li><li class="fix"><button type="button" data-say="A new number or unknown tool rejects it."><b>Fact check</b><span>A new number or unknown tool rejects it.</span></button></li><li class="after"><button type="button" data-say="Only supported text is used."><b>PDF</b><span>Only supported text is used.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · src/resume.ts · lines 10-23</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>/** Why a rewrite is not supported by the facts, or null when it is fine. */
+export function problem(text: string, facts: string, all: string, job: string): string | null {
+  const known = numbers(facts);
+  const n = numbers(text).find((x) =&gt; !known.includes(x));
+  if (n) return `it added the number ${n}`;
+  // Names and tools (Kubernetes, AWS, n8n) that appear in the job post but nowhere in the resume.
+  const mine = words(all), theirs = words(job);
+  for (const m of text.matchAll(/\S+/g)) {
+    const w = m[0].replace(/^[^\w]+|[^\w+#]+$/g, &quot;&quot;);
+    const nameLike = /[A-Z].*[A-Z]|\d/.test(w) || (m.index &gt; 0 &amp;&amp; !/[.:!?]\s*$/.test(text.slice(0, m.index)) &amp;&amp; /^[A-Z]/.test(w));
+    if (nameLike) for (const part of words(w)) if (!mine.has(part) &amp;&amp; !mine.has(part.replace(/s$/, &quot;&quot;)) &amp;&amp; theirs.has(part)) return `it added “${w}”, which is not in your resume`;
+  }
+  return null;
+}</code></pre></div></article><article class="problem" id="p2"><h3><em>02</em> Too many model calls at once</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>Preparing several jobs could flood the computer and use up the plan&#x27;s limits.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/Saathi/blob/de84d54/src/claude.ts#L6-L13">src/claude.ts</a><br>lines 6-13</dd></div><div class="good"><dt>How</dt><dd>A small queue lets three calls run; the rest wait their turn.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): ten drafts requested together</p><ol><li class="before"><button type="button" data-say="Many drafts start."><b>Requests</b><span>Many drafts start.</span></button></li><li class="before"><button type="button" data-say="Extra calls wait."><b>Queue</b><span>Extra calls wait.</span></button></li><li class="fix"><button type="button" data-say="No more than three run."><b>Three slots</b><span>No more than three run.</span></button></li><li class="after"><button type="button" data-say="A finished call hands its slot on."><b>Answers</b><span>A finished call hands its slot on.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · src/claude.ts · lines 6-13</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>let busy = 0; const waiting: (() =&gt; void)[] = [];
 
 /** At most three at once, so the Mac and the plan&#x27;s limits are not flooded. */
 export const ask: Ask = async (o) =&gt; {
   if (busy &gt;= 3) await new Promise&lt;void&gt;((r) =&gt; waiting.push(r)); else busy++;
   try { return await run(o); } finally { const next = waiting.shift(); if (next) next(); else busy--; }
-};
-
-function run({ system, prompt, schema, web }: Parameters&lt;Ask&gt;[0]): Promise&lt;any&gt; {
-  const tools = web ? [&quot;--tools&quot;, &quot;WebSearch,WebFetch&quot;, &quot;--allowedTools&quot;, &quot;WebSearch,WebFetch&quot;] : [&quot;--tools&quot;, &quot;&quot;];
-  const args = [&quot;-p&quot;, &quot;--model&quot;, process.env.SAATHI_MODEL ?? &quot;sonnet&quot;, &quot;--output-format&quot;, &quot;json&quot;, &quot;--json-schema&quot;, JSON.stringify(schema), &quot;--system-prompt&quot;, system, &quot;--strict-mcp-config&quot;, &quot;--setting-sources&quot;, &quot;&quot;, &quot;--disable-slash-commands&quot;, &quot;--no-session-persistence&quot;, ...tools];
-  const env = { ...process.env }; delete env.CLAUDECODE; delete env.CLAUDE_CODE_ENTRYPOINT;
-  return new Promise((done, fail) =&gt; {
-    const p = spawn(&quot;claude&quot;, args, { cwd: tmpdir(), env, timeout: 300_000 });
-    let out = &quot;&quot;, err = &quot;&quot;;
-    p.stdout.on(&quot;data&quot;, (d) =&gt; { out += d; }); p.stderr.on(&quot;data&quot;, (d) =&gt; { err += d; });
-    p.on(&quot;error&quot;, () =&gt; fail(new Error(&quot;Claude Code was not found. Install it and sign in, then try again.&quot;)));
-    p.on(&quot;close&quot;, () =&gt; {
-      try {
-        const r = JSON.parse(out);
-        if (r.is_error || !r.structured_output) throw new Error(String(r.result || &quot;Claude gave no usable answer.&quot;).slice(0, 300));
-        done(r.structured_output);
-      } catch (e) { fail(new Error(out ? (e as Error).message : `Claude did not answer. ${err.slice(0, 200)}`.trim())); }
-    });
-    p.stdin.on(&quot;error&quot;, () =&gt; {}); p.stdin.end(prompt);
-  });
-}</code></pre></div><p class="note"><a href="https://github.com/HardikChhillar/Saathi">View the repository</a> · <a href="https://github.com/HardikChhillar/Saathi/blob/de84d54/src/claude.ts#L5-L32">These exact lines</a></p>
+};</code></pre></div></article><article class="problem" id="p3"><h3><em>03</em> One broken job board spoils the refresh</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>Job sources fail on their own schedule.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/Saathi/blob/de84d54/src/db.ts#L41-L62">src/db.ts</a><br>lines 41-62</dd></div><div class="good"><dt>How</dt><dd>Six workers take sources from a queue. Each is saved in its own transaction, and a failure is recorded without touching its saved jobs.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): one board returns an error</p><ol><li class="before"><button type="button" data-say="Many job boards."><b>Sources</b><span>Many job boards.</span></button></li><li class="before"><button type="button" data-say="Six load in parallel."><b>Workers</b><span>Six load in parallel.</span></button></li><li class="fix"><button type="button" data-say="A failed source is noted; its old jobs stay."><b>Isolate</b><span>A failed source is noted; its old jobs stay.</span></button></li><li class="after"><button type="button" data-say="Everything else updates."><b>Job list</b><span>Everything else updates.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · src/db.ts · lines 41-62</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>  const save = (name: string, jobs: Job[]) =&gt; {
+    db.exec(&quot;BEGIN&quot;);
+    try {
+      for (const j of jobs) {
+        if (!/^https?:\/\//.test(j.url)) continue;
+        if (!known.get(j.url)) out.added++;
+        out.found++;
+        put.run(j.source, j.company, j.title, j.location, j.url, j.kind, j.where, j.level, j.years, j.score, JSON.stringify(j.why), j.description, j.posted, now, now);
+      }
+      close.run(name, now);
+      db.exec(&quot;COMMIT&quot;);
+    } catch (e) { db.exec(&quot;ROLLBACK&quot;); throw e; }
+  };
+  await Promise.all(Array.from({ length: 6 }, async () =&gt; {
+    for (let s = queue.shift(); s; s = queue.shift()) {
+      try { save(s.name, await s.load()); } catch (e) { out.failed.push(`${s.name}: ${(e as Error).message}`); }
+    }
+  }));
+  db.prepare(&quot;INSERT OR REPLACE INTO meta VALUES (&#x27;refresh&#x27;, ?)&quot;).run(JSON.stringify(out));
+  return out;
+}</code></pre></div></article>
 <h2>Why this stack</h2><table><tr><td>Node 24 + TypeScript</td><td>Runs .ts files directly, so there is no build step.</td></tr><tr><td>SQLite</td><td>Data stays in one local file.</td></tr><tr><td>Claude Code CLI</td><td>Uses the existing login, so there is no key to leak.</td></tr><tr><td>Ollama</td><td>Optional local model for practice questions.</td></tr></table><h2>Run and configure</h2><pre class="cfg">npm start   # http://127.0.0.1:4310
 npm test
 # SAATHI_MODEL picks the Claude model (default sonnet)</pre><h2>Proof and limits</h2><ul><li>Test run on 29 December 2026: 36 passed, 0 failed.</li></ul></main>

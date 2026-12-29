@@ -9,27 +9,63 @@
 <header><a href="../index.html">hardik@chhillar:~$</a><nav><a href="../index.html#stats">Stats</a><a href="../index.html#pillars">Pillars</a><a href="../index.html#work">Projects</a><a href="../index.html#path">Career</a><a href="../index.html#contact">Contact</a></nav><span class="open">OPEN TO WORK</span></header>
 <main id="main"><h1 style="margin-top:48px">AI Rate Matching</h1><p>Matches bill-of-quantities items to a rate dataset.</p>
 <div class="level" role="group" aria-label="Reading level"><button value="plain" aria-pressed="true">Plain English</button><button value="eng" aria-pressed="false">Engineer</button></div>
-<h2>What it does</h2><p class="plain">Construction items are described in many different ways. This finds the closest priced items and converts units.</p><p class="eng">Item descriptions are embedded and searched with a FAISS index to build a short candidate list, which the model then chooses from. Responses are cached and token use is tracked.</p>
-<h2>How it fits together</h2><ol class="flow"><li>BOQ file</li><li>Embeddings</li><li>FAISS search</li><li>LLM picks</li><li>Unit conversion</li></ol>
-<h2>Code</h2><div class="term"><div class="term-bar"><span>From my repo · rate-matching-system/backend/backup_main.py · lines 1818-1836</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>def get_similar_vectors(query_embedding: np.ndarray, k: int = MAX_OPENAI_CANDIDATES) -&gt; List[int]:
-    &quot;&quot;&quot;Get indices of k most similar vectors using FAISS&quot;&quot;&quot;
-    global vector_index
-    try:
-        if vector_index is None:
-            initialize_vector_index()
-        if vector_index is None:
-            return []
-            
-        # Reshape query embedding for FAISS
-        query_array = query_embedding.reshape(1, -1).astype(&#x27;float32&#x27;)
+<p class="note"><a href="https://github.com/HardikChhillar/fastapiboqmatcher">View the repository ↗</a></p>
+<h2>What it does</h2><p class="plain">Construction items are described in many different ways. This finds the closest priced items and converts units.</p><p class="eng">Each candidate is scored on embedding similarity (70%) and fuzzy text match (30%), and the model chooses from the best few. Answers are cached and units are converted.</p>
+<h2>How it fits together</h2><ol class="flow"><li>BOQ file</li><li>Embeddings</li><li>Blended score</li><li>LLM picks</li><li>Unit conversion</li></ol>
+<h2>Problems solved</h2><ol class="jump"><li><a href="#p1">The same work is worded differently</a></li><li><a href="#p2">Paying twice for the same question</a></li><li><a href="#p3">Rates are in different units</a></li></ol><article class="problem" id="p1"><h3><em>01</em> The same work is worded differently</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>Exact text matching misses items, while meaning alone can blur important details.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/fastapiboqmatcher/blob/2b9d97c/rate-matching-system/backend/backup_main.py#L812-L828">rate-matching-system/backend/backup_main.py</a><br>lines 812-828</dd></div><div class="good"><dt>How</dt><dd>Each candidate gets 70% embedding similarity plus 30% fuzzy text score, and only the best go to the model.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): “P/F” against “Providing and Fixing”</p><ol><li class="before"><button type="button" data-say="A line from the client&#x27;s file."><b>Item</b><span>A line from the client&#x27;s file.</span></button></li><li class="before"><button type="button" data-say="Meaning is compared."><b>Embed</b><span>Meaning is compared.</span></button></li><li class="fix"><button type="button" data-say="70% meaning, 30% spelling."><b>Blend scores</b><span>70% meaning, 30% spelling.</span></button></li><li class="after"><button type="button" data-say="It chooses from a short list."><b>Model picks</b><span>It chooses from a short list.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · rate-matching-system/backend/backup_main.py · lines 812-828</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>        # Get embeddings and similarities
+        candidate_embeddings = get_embeddings(all_candidates)
+        similarities = cosine_similarity(input_embedding.reshape(1, -1), candidate_embeddings)[0]
         
-        # Search index
-        D, I = vector_index.search(x=query_array, k=k)  # type: ignore
-        return I[0].tolist() if I is not None else []
+        # Get fuzzy match scores
+        fuzzy_scores = np.array([
+            get_fuzzy_score(normalized_input, cand)
+            for cand in all_candidates
+        ])
         
-    except Exception as e:
-        logger.error(f&quot;Error in vector search: {e}&quot;)
-        return []</code></pre></div><p class="note"><a href="https://github.com/HardikChhillar/fastapiboqmatcher">View the repository</a></p>
-<h2>Why this stack</h2><table><tr><td>Sentence Transformers</td><td>Finds items that mean the same in different words.</td></tr><tr><td>FAISS</td><td>Fast nearest-neighbour search, so only a few candidates reach the paid model.</td></tr><tr><td>OpenAI API</td><td>Chooses among the close candidates.</td></tr><tr><td>FastAPI</td><td>Upload endpoints for datasets and queries.</td></tr></table><h2>Proof and limits</h2><ul><li>Source is public.</li></ul></main>
+        # Combine scores
+        combined_scores = (0.7 * similarities) + (0.3 * fuzzy_scores)
+        
+        # Get top candidates for OpenAI
+        top_k = min(MAX_OPENAI_CANDIDATES, len(all_candidates))
+        top_indices = np.argsort(combined_scores)[-top_k:][::-1]
+        top_candidates = [all_candidates[i] for i in top_indices]</code></pre></div></article><article class="problem" id="p2"><h3><em>02</em> Paying twice for the same question</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>BOQ files repeat lines, and every model call costs money.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/fastapiboqmatcher/blob/2b9d97c/rate-matching-system/backend/backup_main.py#L782-L790">rate-matching-system/backend/backup_main.py</a><br>lines 782-790</dd></div><div class="good"><dt>How</dt><dd>The description and unit are hashed, and a saved answer is reused until it expires.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): the same line appearing in two files</p><ol><li class="before"><button type="button" data-say="A description and unit."><b>Line</b><span>A description and unit.</span></button></li><li class="before"><button type="button" data-say="A key is built."><b>Hash</b><span>A key is built.</span></button></li><li class="fix"><button type="button" data-say="A fresh saved answer is returned at once."><b>Cache</b><span>A fresh saved answer is returned at once.</span></button></li><li class="after"><button type="button" data-say="No second paid call."><b>Result</b><span>No second paid call.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · rate-matching-system/backend/backup_main.py · lines 782-790</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>        # Generate cache key
+        cache_key = hashlib.md5(f&quot;{input_description}:{query_unit}&quot;.encode()).hexdigest()
+        
+        # Check cache first
+        if cache_key in matching_cache:
+            cached = matching_cache[cache_key]
+            if datetime.now() - cached[&#x27;timestamp&#x27;] &lt; timedelta(days=CACHE_EXPIRY_DAYS):
+                logger.info(&quot;Using cached match result&quot;)
+                return cached[&#x27;index&#x27;], cached[&#x27;description&#x27;]</code></pre></div></article><article class="problem" id="p3"><h3><em>03</em> Rates are in different units</h3>
+<dl><div class="bad"><dt>Problem</dt><dd>A rate per square metre is wrong if the request is per square foot.</dd></div><div><dt>Where</dt><dd><a href="https://github.com/HardikChhillar/fastapiboqmatcher/blob/2b9d97c/rate-matching-system/backend/backup_main.py#L1323-L1343">rate-matching-system/backend/backup_main.py</a><br>lines 1323-1343</dd></div><div class="good"><dt>How</dt><dd>Units are normalised. If they differ, the rate is converted and the conversion is logged.</dd></div></dl>
+<div class="signal"><p class="note">Signal path · example input (illustrative): dataset in Sqmtr, request in sft</p><ol><li class="before"><button type="button" data-say="A priced item is found."><b>Match</b><span>A priced item is found.</span></button></li><li class="before"><button type="button" data-say="Names are normalised."><b>Compare units</b><span>Names are normalised.</span></button></li><li class="fix"><button type="button" data-say="The rate is converted and logged."><b>Convert</b><span>The rate is converted and logged.</span></button></li><li class="after"><button type="button" data-say="The rate matches the unit asked for."><b>Filled file</b><span>The rate matches the unit asked for.</span></button></li></ol><p class="say" aria-hidden="true"></p><button type="button" class="play">Pause</button></div>
+<div class="term"><div class="term-bar"><span>From my repo · rate-matching-system/backend/backup_main.py · lines 1323-1343</span><span><button class="skip-type">Skip</button> <button class="copy">Copy</button></span></div><pre tabindex="0"><code>                        query_unit_norm = normalize_unit_name(query_unit)
+                        dataset_unit_norm = normalize_unit_name(dataset_unit)
+                        
+                        logger.info(f&quot;Row {idx + 1}: Comparing units - Query: {query_unit} ({query_unit_norm}) vs Dataset: {dataset_unit} ({dataset_unit_norm})&quot;)
+                        
+                        if query_unit_norm == dataset_unit_norm:
+                            # Units match exactly - direct assignment
+                            query_df.at[idx, &#x27;rate&#x27;] = dataset_rate
+                            processing_log.append(f&quot;Row {idx + 1}: Direct match, rate={dataset_rate}&quot;)
+                        else:
+                            # Units don&#x27;t match - try conversion
+                            converted_rate = function2_convert_rate_by_unit(dataset_rate, dataset_unit, query_unit)
+                            
+                            if converted_rate is not None:
+                                # Conversion successful
+                                query_df.at[idx, &#x27;rate&#x27;] = converted_rate
+                                processing_log.append(f&quot;Row {idx + 1}: Rate converted from {dataset_unit} to {query_unit}, original={dataset_rate}, converted={converted_rate}&quot;)
+                                conversions_made += 1
+                            else:
+                                # Conversion failed - keep original rate but note the issue
+                                query_df.at[idx, &#x27;rate&#x27;] = dataset_rate</code></pre></div></article>
+<h2>Why this stack</h2><table><tr><td>Sentence Transformers</td><td>Finds items that mean the same in different words.</td></tr><tr><td>Fuzzy matching</td><td>Catches shared wording that embeddings can blur.</td></tr><tr><td>OpenAI API</td><td>Chooses among the close candidates.</td></tr><tr><td>FastAPI</td><td>Upload endpoints for datasets and queries.</td></tr></table><h2>Proof and limits</h2><ul><li>Source is public.</li></ul></main>
 <footer id="contact"><a href="mailto:hardik@ar.iitr.ac.in">hardik@ar.iitr.ac.in</a><a href="https://github.com/HardikChhillar">GitHub</a><a href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a></footer>
 <script src="../js/site.js"></script><script src="../js/home.js"></script></body></html>

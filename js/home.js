@@ -82,3 +82,21 @@
     img.src = face.dataset.src;
   }
 })();
+
+// signal paths: a pulse walks the steps and explains each one
+document.querySelectorAll('.signal').forEach((box) => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const steps = [...box.querySelectorAll('li')], say = box.querySelector('.say'), play = box.querySelector('.play');
+  let at = 0, paused = false, seen = false;
+  const show = (n) => {
+    at = n;
+    steps.forEach((s, i) => { s.classList.toggle('lit', i <= n); s.classList.toggle('on', i === n); });
+    say.textContent = `${n + 1}/${steps.length} ${steps[n].classList.contains('fix') ? 'SOLVED HERE · ' : ''}${steps[n].querySelector('button').dataset.say}`;
+  };
+  const pause = (v) => { paused = v; play.textContent = v ? 'Play' : 'Pause'; };
+  steps.forEach((s, i) => { s.querySelector('button').onclick = () => { pause(true); show(i); }; });
+  play.onclick = () => pause(!paused);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(box);
+  show(0);
+  setInterval(() => { if (seen && !paused) show((at + 1) % steps.length); }, 1800);
+});
