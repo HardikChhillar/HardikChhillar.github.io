@@ -21,8 +21,8 @@ def render(projects, gh, resume):
         viz=C.bar([(23326, "a", "kept"), (47075, "off", "removed")], "23,326 of 70,401 lines kept"), facts=[("Source", "Recounted from the parsed dataset and the log"), ("Period", "21 Aug to 12 Sep 2025"), ("Type", "Internship result, IIT Bombay")]),
       m(value="16/18", state="ok", badge="Reproduced · small set", name="Local-model floor-plan evaluation", means="Unusual requests read correctly by qwen3:4b. A small smoke test, not general accuracy.", project="Spine", link="work/spine.html",
         viz=C.ring(16, 18), facts=[("Source", "tools/chat_bench.py, rerun 29 Dec 2026"), ("Sample", "18 sentences"), ("Misses", "2, both would have made a different change"), ("Type", "Experiment")]),
-      m(value="472 / 2", state="mixed", badge="2 failing", name="Tests passing / failing", means="Current Spine test suite.", project="Spine", link="work/spine.html",
-        viz=C.bar([(472, "a", "472 passed"), (2, "bad", "2 failed")], "472 passed, 2 failed"), facts=[("Source", "pytest, run 29 Dec 2026"), ("Note", "Working copy with uncommitted changes"), ("Type", "Test result")]),
+      m(value="455", count=455, state="ok", badge="Verified · clean clone", name="Tests passing", means="The published Spine code, with one test skipped.", project="Spine", link="work/spine.html",
+        facts=[("Source", "pytest, run 29 Dec 2026"), ("Result", "455 passed, 1 skipped"), ("Type", "Test result")]),
       m(value="60%", state="reported", badge="Reported · not verified", name="Less manual BOQ and billing effort", means="From automating quantity and billing workflows.", project="BOQ automation", link="work/rate-matching.html",
         facts=[("Source", "My own figure from the internship"), ("Method", "No measurement is available here"), ("Type", "Internship result, Chaabee")]),
       m(value="0.82", struck=True, state="withdrawn", badge="Withdrawn", name="R² for house-price prediction", means="My audit found the price inside one input, so this score does not count.", project="Price prediction", link="work/price.html",
@@ -33,7 +33,7 @@ def render(projects, gh, resume):
 <p class="plain">{e(p["plain"])}</p><p class="eng">{e(p["eng"])}</p><ol class="mini">{"".join(f'<li class="{k}">{e(n)}</li>' for n, _, k in p["arch"])}</ol><p>{"".join(f'<span class="tag">{e(s)}</span>' for s in p["stack"])}</p><b>Open case study →</b></a>''' for i, p in enumerate(projects, 1))
 
     more = f'''<div class="cards"><article class="decision"><h3>AI Video Studio</h3><p>Two-person project. I built keyframe generation, Hindi, Hinglish and English voiceover, final assembly, and a cloud job queue with a GPU worker. The repository is private.</p></article>
-<a class="decision" href="{gh}local-ai-studio"><h3>Local AI Studio ↗</h3><p>Local chat, document retrieval and agent tools. 63 tests pass, 1 fails, 2 skipped.</p></a><a class="decision" href="{gh}terrain-simulation"><h3>Terrain simulation ↗</h3><p>Water flow and snow on contour-map terrain.</p></a></div>'''
+<a class="decision" href="{gh}local-ai-studio"><h3>Local AI Studio ↗</h3><p>Local chat, document retrieval and agent tools. 66 tests pass.</p></a><a class="decision" href="{gh}terrain-simulation"><h3>Terrain simulation ↗</h3><p>Water flow and snow on contour-map terrain.</p></a></div>'''
 
     cols = [(p["slug"], n, f'work/{p["slug"]}.html') for p, n in zip(projects, ["Spine", "BOQ", "Price", "Heat", "Traffic", "Saathi", "Shram", "Build"])]
     cols.append(("studio", "AI Studio", gh + "local-ai-studio"))

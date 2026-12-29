@@ -79,8 +79,8 @@
                                 # Conversion failed - keep original rate but note the issue
                                 query_df.at[idx, &#x27;rate&#x27;] = dataset_rate</code></pre></div></article></div><p class="plain callout">Switch to <b>Engineer mode</b> above to see the code and line references.</p>
 <h2>Results</h2><p>No matching-accuracy evaluation exists in the repository. The 60% reduction in manual BOQ and billing effort on my résumé is from my Chaabee internship. It is my own reported figure, and nothing in this repository measures it.</p>
-<h2>Testing and evaluation</h2><p>The repository has no automated tests.</p>
-<h2>Limitations and status</h2><p><span class="status built">Built</span> No labelled evaluation set. When a unit pair is not in the table, the rate is written unconverted and only the log says so. requirements.txt does not list rapidfuzz, which the code imports. server.py still imports the old module name. Not deployed.</p>
+<h2>Testing and evaluation</h2><p>15 tests with the OpenAI call stubbed: unit conversion, errors and the upload flow. They do not measure matching accuracy.</p>
+<h2>Limitations and status</h2><p><span class="status built">Built</span> No labelled evaluation set, so accuracy is unknown, and matching was not run against the paid API. A December 2026 audit found that square metre to square foot had never converted; it is fixed. Not deployed.</p>
 <h2>Demo and screenshots</h2><p class="note">None yet.</p></main>
 <footer id="contact"><h2>Hardik Chhillar</h2><p>Applied AI Engineer · AI Engineer · Forward Deployed Engineer</p><p class="lead">I am interested in building reliable AI applications, solving difficult real-world problems and working with engineering teams that ship practical products.</p>
 <p class="cta"><a class="btn solid" href="mailto:hardik@ar.iitr.ac.in">hardik@ar.iitr.ac.in</a><a class="btn" href="https://github.com/HardikChhillar">GitHub</a><a class="btn" href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a><a class="btn" href="../assets/Hardik_Chhillar_Resume.pdf" download>Download résumé</a></p></footer>

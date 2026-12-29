@@ -25,7 +25,7 @@ Publishing is a push to `main`.
 | 272,471 buildings, 27,789 cells | Heat analysis notebook output | 29 Dec 2026 |
 | 70,401 log lines, 23,326 records | IIT Bombay dataset (not published) | 29 Dec 2026 |
 | 16 of 18 | Spine `tools/chat_bench.py qwen3:4b` | 29 Dec 2026 |
-| 472 passed, 2 failed | Spine `pytest`, uncommitted working copy | 29 Dec 2026 |
+| 455 passed, 1 skipped | Spine `pytest`, clean clone | 29 Dec 2026 |
 | 36 passed | Saathi `npm test` | 29 Dec 2026 |
 | 60% less BOQ effort | Own report, no evidence here | not verified |
 | R² 0.82 | Price notebook. Withdrawn: target leakage | invalid |

@@ -50,8 +50,8 @@ PROJECTS = [
   stack=["Python", "FastAPI", "SQLite", "Ollama", "Pytest", "JavaScript"],
   decisions=[("Rules before the model", "Predictable requests stay fast and repeatable.", "Every new phrasing the rules miss depends on the model."), ("Actions are enums", "The model can choose, but cannot invent.", "Anything outside the list becomes “something else” and is not done."), ("Geometry is code", "Areas and walls must be exact.", "New kinds of change need new code."), ("Model on this computer", "Drawings and costs do not leave it.", "A small model reads some sentences wrongly.")],
   extra=lambda: '<h2>Blueprint view</h2>' + blueprint() + C.before_after("Model interpretation", "<p>Reads intent from messy language. May be wrong. Produces only a list of allowed action names.</p>", "Deterministic execution", "<p>Checks the list, computes geometry, records changes and can be replayed. Never guesses.</p>"),
-  results=lambda: '<div class="split">' + C.ring(16, 18) + '<div><p class="big">16 of 18</p><p>Unusual sentences understood by qwen3:4b, rerun 29 December 2026. The two misses would have made a different change. qwen2.5:3b scored 10 of 18 in the project README. A set of 18 is a smoke test, not a measure of general accuracy.</p></div></div>',
-  tests="pytest on 29 December 2026: 472 passed, 2 failed (test_agent and test_assistant). The working copy had uncommitted changes, so this is not the published commit.",
+  results=lambda: '<div class="split">' + C.ring(16, 18) + '<div><p class="big">16 of 18</p><p>Unusual sentences understood by qwen3:4b, rerun from a clean clone on 29 December 2026. The two misses would have made a different change. qwen2.5:3b scored 10 of 18 in the project README. A set of 18 is a smoke test, not a measure of general accuracy.</p></div></div>',
+  tests="pytest from a clean clone of the published code, 29 December 2026: 455 passed, 1 skipped.",
   limits="Catalog rates, material amounts and rule checks are unverified samples. Only Maharashtra's building rules are loaded. The app certifies nothing and is not deployed.", repo=GH + "project_spine"),
 
  dict(slug="rate-matching", name="AI Rate Matching", status="Built", kind="BOQ automation",
@@ -67,8 +67,8 @@ PROJECTS = [
   decisions=[("Blend meaning with wording", "Each catches what the other blurs.", "The weights are chosen by hand and were not tuned on a labelled set."), ("The model only chooses", "It picks among real dataset rows, so it cannot make up a rate.", "If the right row is not among the candidates, it cannot be chosen."), ("Cache by description and unit", "Repeated lines cost nothing the second time.", "A changed dataset needs the cache cleared."), ("Convert units in code", "Arithmetic is exact and logged.", "Only unit pairs in the table are handled.")],
   extra=lambda: '<h2>How the two scores work together</h2>' + blend_table() + '<h2>What caching and conversion save</h2>' + C.before_after("Without", "<p>The same line in two files means two paid calls.</p><p>350 per m² copied into a per ft² column is about ten times too high.</p>", "With", "<p>The second time, the saved answer is returned.</p><p>350 per m² ÷ 10.76 = 32.53 per ft².</p>"),
   results=lambda: '<p>No matching-accuracy evaluation exists in the repository. The 60% reduction in manual BOQ and billing effort on my résumé is from my Chaabee internship. It is my own reported figure, and nothing in this repository measures it.</p>',
-  tests="The repository has no automated tests.",
-  limits="No labelled evaluation set. When a unit pair is not in the table, the rate is written unconverted and only the log says so. requirements.txt does not list rapidfuzz, which the code imports. server.py still imports the old module name. Not deployed.", repo=GH + "fastapiboqmatcher"),
+  tests="15 tests with the OpenAI call stubbed: unit conversion, errors and the upload flow. They do not measure matching accuracy.",
+  limits="No labelled evaluation set, so accuracy is unknown, and matching was not run against the paid API. A December 2026 audit found that square metre to square foot had never converted; it is fixed. Not deployed.", repo=GH + "fastapiboqmatcher"),
 
  dict(slug="price", name="Multimodal Price Prediction", status="Experimental", kind="Machine learning",
   line="A two-branch neural network over property data and satellite images. Its reported score is withdrawn after my own audit.",
@@ -84,7 +84,7 @@ PROJECTS = [
   extra=lambda: '<h2>Network</h2>' + C.neural_net("includes price_per_sqft") + '<h2>Experiment station</h2>' + C.training_station(RUNS) + C.model_eval_card("Numbers in the notebook. Invalid because of leakage.", [("", ["Image + table", "Table only"]), ("R²", ["0.8228", "0.8163"]), ("RMSE", ["$148,859", "$151,547"]), ("MAE", ["$82,682", "$100,346"])], "Both models were given the leaking column, so neither row shows real accuracy, and the gap between them cannot be trusted either. The same validation split was also used during training.", warn=True),
   results=lambda: '<p><b>No valid result yet.</b> Next: drop price-derived columns, fix the validation loader, hold out a test set that training never sees, and report again.</p>',
   tests="No automated tests. The faults above were found by reading the notebook and its saved output.",
-  limits="The data and images are not in the repository. The test rows had price_per_sqft set to 0, so test predictions are unreliable too. The repository README still shows the old score.", repo=GH + "SIB_Based_PropertyPricePredictor"),
+  limits="The data and images are not in the repository. The test rows had price_per_sqft set to 0, so test predictions are unreliable too. The data is not available, so it has not been retrained.", repo=GH + "SIB_Based_PropertyPricePredictor"),
 
  dict(slug="heat", name="Urban Heat and Energy Risk", status="Experimental", kind="Geospatial analysis, Mumbai",
   line="Scores where dense building form is likely to raise heat risk, from 272,471 building records.",
@@ -130,7 +130,7 @@ PROJECTS = [
   stack=["TypeScript", "Node 24", "SQLite", "Claude Code CLI", "Ollama"],
   decisions=[("Local by default", "Personal data stays on the computer.", "Local writing is simpler."), ("Claude through its CLI", "No API key is stored.", "Needs Claude Code installed and signed in."), ("Check rewrites in code", "A rule is predictable where a model is not.", "It checks numbers and names, not meaning.")],
   extra=lambda: "",
-  results=lambda: '<p>36 of 36 tests passed on 29 December 2026. No measure of job-search outcomes.</p>',
+  results=lambda: '<p>36 of 36 tests passed from a clean clone on 29 December 2026. No measure of job-search outcomes.</p>',
   tests="node --test: 36 passed, 0 failed.",
   limits="Personal tool, not deployed. LinkedIn jobs are added by hand because scraping is not allowed.", repo=GH + "Saathi"),
 
@@ -146,7 +146,7 @@ PROJECTS = [
   stack=["Python", "FastAPI", "PostgreSQL", "Alembic", "Docker Compose"],
   decisions=[("Actor passed to services", "Permission checks live in one place.", "Every service must take it."), ("Database advisory lock", "Works across several app processes.", "Ties this code to PostgreSQL.")],
   extra=lambda: "", results=lambda: '<p>The sample data is 1 area, 12 invented industries and 1,200 invented workers. There are no real users.</p>',
-  tests="The repository has tests for each major module. They were not run for this portfolio.",
+  tests="pytest against a fresh PostgreSQL and Redis, 29 December 2026: 356 passed, 1 skipped.",
   limits="Not deployed. A real SMS provider is needed before production.", repo=GH + "ShramSetu"),
 
  dict(slug="buildsight", name="BuildSight", status="Prototype", kind="Drawing takeoff",
@@ -160,6 +160,6 @@ PROJECTS = [
   data=[("PDF", "Input."), ("scaled coordinates", "Real lengths."), ("measurements", "Saved."), ("draft BOQ", "For review.")],
   stack=["Python", "FastAPI", "SQLite", "PyMuPDF"],
   decisions=[("Manual measurement first", "A person's measurement can be trusted and traced.", "Slower than recognising the drawing automatically, which is not built.")],
-  extra=lambda: "", results=lambda: "<p>No measured results.</p>", tests="A test file exists. It was not run for this portfolio.",
+  extra=lambda: "", results=lambda: "<p>No measured results.</p>", tests="22 tests passed on 29 December 2026.",
   limits="Prototype. Its suggestions are simple pattern matching on the PDF text, for a person to review; nothing is recognised from the drawn lines.", repo=GH + "buildsight"),
 ]

@@ -116,5 +116,5 @@ BUBBLES = [
  (r"(\d+(?:\.\d+)?)\s*(mm|cm|m|ft|in)", "pink", "buildsight", "Picks dimension text out of a drawing PDF."),
  ("md5(description:unit)", "cyan", "rate-matching", "The cache key that stops a second paid call."),
  ("all-MiniLM-L6-v2", "violet", "rate-matching", "The small embedding model that compares meaning."),
- ("pytest → 472 passed, 2 failed", "blue", "spine", "Today's test result, failures included."),
+ ("pytest → 455 passed, 1 skipped", "blue", "spine", "The published code's test result from a clean clone."),
 ]
