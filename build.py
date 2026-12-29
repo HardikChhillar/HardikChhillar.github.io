@@ -88,32 +88,18 @@ def page(path, title, body, hero=""):
 <title>{e(title)}</title><meta name="description" content="Hardik Chhillar, AI engineer and Python developer.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%233dfc8f'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="{up}css/site.css"></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<link rel="stylesheet" href="{up}css/site.css"><link rel="stylesheet" href="{up}css/home.css"></head>
 <body data-level="plain"><a class="skip" href="#main">Skip to content</a>
-<header><a href="{up}index.html">hardik@chhillar:~$</a><nav><a href="{up}index.html#work">Work</a><a href="{up}index.html#path">Experience</a><a href="{up}index.html#song">Music</a><a href="{up}index.html#contact">Contact</a></nav></header>
+<header><a href="{up}index.html">hardik@chhillar:~$</a><nav><a href="{up}index.html#stats">Stats</a><a href="{up}index.html#pillars">Pillars</a><a href="{up}index.html#work">Projects</a><a href="{up}index.html#path">Career</a><a href="{up}index.html#contact">Contact</a></nav><span class="open">OPEN TO WORK</span></header>
 {hero}<main id="main">{body}</main>
 <footer id="contact"><a href="mailto:hardik@ar.iitr.ac.in">hardik@ar.iitr.ac.in</a><a href="https://github.com/HardikChhillar">GitHub</a><a href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a></footer>
-<script src="{up}js/site.js"></script></body></html>
+<script src="{up}js/site.js"></script><script src="{up}js/home.js"></script></body></html>
 ''')
 
 code = snippets()
-cards = "".join(f'<a class="card" href="work/{p["slug"]}.html"><h3>{e(p["name"])}</h3><p>{e(p["line"])}</p>' + "".join(f'<span class="tag">{e(k)}</span>' for k, _ in p["stack"][:3]) + "</a>" for p in P)
-hero = '''<div class="hero"><canvas aria-hidden="true"></canvas><div class="hero-in"><div><h1>Hardik<br>Chhillar</h1>
-<p>Python developer building AI applications for messy real-world work, from construction estimation to video production. I studied architecture and planning at IIT Roorkee.</p>
-<a class="btn" href="#work">See my work</a><a class="btn" href="mailto:hardik@ar.iitr.ac.in">Email me</a></div>
-<img src="assets/hardik.jpg" width="800" height="1000" alt="Hardik Chhillar standing outdoors at night near a temple"></div></div>'''
-MORE = [('local-ai-studio','Local AI Studio','Local-first chat, document search and BOQ assistant.'), ('buildsight','BuildSight','Takeoff from drawings to a draft BOQ.'), ('terrain-simulation','Terrain simulation','Water flow and snow on contour-map terrain.'), ('mumbai-heat-risk','Mumbai heat risk code','Notebooks behind the heat-risk project.')]
-more = ''.join(f'<a class="card" href="{GH}{r}"><h3>{e(n)}</h3><p>{e(d)}</p></a>' for r, n, d in MORE)
-body = f'''<h2 id="work">Selected work</h2><div class="grid">{cards}
-<div class="card"><h3>AI Video Studio</h3><p>Two-person project. I built keyframe generation, Hindi, Hinglish and English voiceover, final assembly, and a cloud job queue with a GPU worker.</p><span class="tag">FastAPI</span><span class="tag">Diffusion</span><span class="tag">FFmpeg</span></div></div>
-<h2>More on GitHub</h2><div class="grid">{more}</div>
-<h2 id="path">Experience and education</h2><ol class="time">
-<li><h3>Research Assistant Intern · IIT Bombay</h3><p class="note">Sep – Oct 2025</p><ul><li>Built pipelines turning 70K+ Google Maps API logs into 23K+ clean records.</li><li>Measured peak delays of +23 minutes and speed drops from 32 to 17 km/h on 5 routes.</li></ul></li>
-<li><h3>Software Developer Intern · Chaabee, Gurgaon</h3><p class="note">Jan – Jul 2025</p><ul><li>Automated bill-of-quantities and billing workflows, cutting manual effort by 60%.</li><li>Built cost estimates, dashboards and delay forecasts.</li></ul></li>
-<li><h3>IIT Roorkee · Bachelor of Architecture and Planning</h3><p class="note">2021 – 2026 · Student Activity Council President</p></li></ol>
-<p class="note">Internship figures are as reported on my résumé.</p>
-<h2>Skills</h2><table><tr><td>Languages</td><td>Python, SQL, JavaScript, HTML/CSS, R</td></tr><tr><td>AI and LLMs</td><td>OpenAI API, Claude API, Ollama, structured outputs, evaluation, embedding search</td></tr><tr><td>Machine learning</td><td>PyTorch, TensorFlow, Keras, Scikit-learn, OpenCV, NLTK</td></tr><tr><td>Apps and data</td><td>FastAPI, Flask, React, Node.js, SQLite, Docker, Google Cloud, Pandas, GeoPandas</td></tr></table>
-<h2 id="song">Off the clock</h2><div class="song"><img src="assets/song-cover.jpg" width="480" height="480" alt="Cover art for Hoja Crazzy" loading="lazy"><div><h3>Hoja Crazzy</h3><p>A song I wrote. I also write poetry, performed with the Dramatics Society at Inter-IIT events and trek with the Himalayan Explorers Club.</p><audio controls preload="none" src="assets/hoja-crazzy.m4a"></audio></div></div>'''
+from home import render
+hero, body = render(P, GH)
 page("index.html", "Hardik Chhillar — AI engineer", body, hero)
 
 for p in P:

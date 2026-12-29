@@ -3,9 +3,10 @@
 <title>Multimodal Price Prediction — Hardik Chhillar</title><meta name="description" content="Hardik Chhillar, AI engineer and Python developer.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%233dfc8f'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../css/site.css"></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<link rel="stylesheet" href="../css/site.css"><link rel="stylesheet" href="../css/home.css"></head>
 <body data-level="plain"><a class="skip" href="#main">Skip to content</a>
-<header><a href="../index.html">hardik@chhillar:~$</a><nav><a href="../index.html#work">Work</a><a href="../index.html#path">Experience</a><a href="../index.html#song">Music</a><a href="../index.html#contact">Contact</a></nav></header>
+<header><a href="../index.html">hardik@chhillar:~$</a><nav><a href="../index.html#stats">Stats</a><a href="../index.html#pillars">Pillars</a><a href="../index.html#work">Projects</a><a href="../index.html#path">Career</a><a href="../index.html#contact">Contact</a></nav><span class="open">OPEN TO WORK</span></header>
 <main id="main"><h1 style="margin-top:48px">Multimodal Price Prediction</h1><p>House prices from property data plus satellite images.</p>
 <div class="level" role="group" aria-label="Reading level"><button value="plain" aria-pressed="true">Plain English</button><button value="eng" aria-pressed="false">Engineer</button></div>
 <h2>What it does</h2><p class="plain">A model that looks at a home&#x27;s details and at a satellite picture of its surroundings to estimate the price.</p><p class="eng">ResNet50 gives a 2048-value image embedding. Tabular and image inputs pass through separate branches and are joined before the regression layers.</p>
@@ -26,4 +27,4 @@
         return self.fusion(fused)</code></pre></div><p class="note"><a href="https://github.com/HardikChhillar/SIB_Based_PropertyPricePredictor">View the repository</a></p>
 <h2>Why this stack</h2><table><tr><td>PyTorch</td><td>Makes a custom two-branch model simple to write.</td></tr><tr><td>ResNet50</td><td>A pretrained network reads images without training one from nothing.</td></tr><tr><td>Scikit-learn</td><td>Scaling, data splits and metrics.</td></tr></table><h2>Proof and limits</h2><ul><li>Repository README: R² 82.28%, MAPE 13.62%.</li><li>Résumé: MAE 17% lower than using the table alone.</li></ul></main>
 <footer id="contact"><a href="mailto:hardik@ar.iitr.ac.in">hardik@ar.iitr.ac.in</a><a href="https://github.com/HardikChhillar">GitHub</a><a href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a></footer>
-<script src="../js/site.js"></script></body></html>
+<script src="../js/site.js"></script><script src="../js/home.js"></script></body></html>
