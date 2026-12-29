@@ -52,7 +52,31 @@
     });
   }
 
+  // ---------- the portrait window can be dragged by its title bar ----------
+  const bar = document.querySelector('.winbar');
+  if (bar) {
+    const win = bar.parentElement; let from = null, x = 0, y = 0;
+    bar.addEventListener('pointerdown', (e) => { from = [e.clientX - x, e.clientY - y]; bar.setPointerCapture(e.pointerId); });
+    bar.addEventListener('pointermove', (e) => { if (!from) return; x = e.clientX - from[0]; y = e.clientY - from[1]; win.style.translate = `${x}px ${y}px`; });
+    bar.addEventListener('pointerup', () => { from = null; });
+  }
+
   if (calm) return;
+
+  // ---------- the headline types itself ----------
+  const typed = document.getElementById('typed');
+  if (typed) {
+    const words = typed.dataset.words.split('|');
+    let w = 0, n = words[0].length, step = -1;
+    typed.classList.add('typing');
+    (function type() {
+      const word = words[w]; n += step; typed.textContent = word.slice(0, n) || '\u00a0';
+      let wait = step > 0 ? 70 : 35;
+      if (step > 0 && n === word.length) { step = -1; wait = 2600; }
+      else if (step < 0 && n <= 0) { step = 1; w = (w + 1) % words.length; wait = 300; }
+      setTimeout(type, wait);
+    })();
+  }
 
   // ---------- screenshots arrive as pixels ----------
   all('.project > img, .shot img').forEach((img) => once(img, () => {

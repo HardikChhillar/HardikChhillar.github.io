@@ -4,10 +4,10 @@ import components as C
 from flows import FLOWS, BUBBLES
 
 def render(projects, gh, resume):
-    hero = f'''<section class="hero"><div class="campus" aria-hidden="true"></div><canvas id="stars" aria-hidden="true"></canvas><canvas id="rain" aria-hidden="true"></canvas><div class="pitch"><p class="eyebrow">APPLIED AI ENGINEER · IIT ROORKEE</p><h1>Turning messy real-world workflows into <em>intelligent systems.</em></h1>
-<p class="lead">I build practical AI systems across local LLMs, document intelligence, machine learning and geospatial analytics — combining software engineering with real-world domain understanding.</p>
+    hero = f'''<section class="hero"><div class="campus" aria-hidden="true"></div><canvas id="stars" aria-hidden="true"></canvas><canvas id="rain" aria-hidden="true"></canvas><div class="pitch"><p class="eyebrow">APPLIED AI ENGINEER · IIT ROORKEE</p><h1>Turning messy real-world workflows into <em id="typed" data-words="intelligent systems.|local AI tools.|working software.">intelligent systems.</em></h1>
+<p class="lead">I build practical AI systems across <mark>local LLMs</mark>, <mark>document intelligence</mark>, <mark>machine learning</mark> and <mark>geospatial analytics</mark> — combining software engineering with real-world domain understanding.</p>
 <p class="cta"><a class="btn solid" href="#dashboard">Explore engineering</a><a class="btn" href="{resume}" download>Download résumé</a><a class="btn" href="{gh.rstrip("/")}">GitHub</a><a class="btn" href="https://www.linkedin.com/in/hardik-chhillar-a5b552251">LinkedIn</a></p></div>
-<figure class="portrait"><canvas id="face" data-src="assets/hardik.jpg" role="button" tabindex="0" aria-pressed="false" aria-label="Hardik Chhillar, close-up drawn in code. Press to switch between code, pixels and photo."></canvas><figcaption><b>Hardik Chhillar</b> · move over me · press: code, pixels, photo<br>Looking for remote AI Engineer and Forward Deployed Engineer roles.</figcaption></figure></section>'''
+<figure class="portrait win"><div class="winbar" aria-hidden="true"><i></i><i></i><i></i><span>hardik.py</span></div><canvas id="face" data-src="assets/hardik.jpg" role="button" tabindex="0" aria-pressed="false" aria-label="Hardik Chhillar, close-up drawn in code. Press to switch between code, pixels and photo."></canvas><figcaption><b>Hardik Chhillar</b><br>press: code, pixels, photo<br>Open to remote AI Engineer and Forward Deployed Engineer roles.</figcaption></figure></section>'''
     names = {p["slug"]: p["name"] for p in projects}
     play = f'''<h2 id="matrix">Project matrix: what calls what</h2><p class="note">Pick a project, watch the request travel, press any box or call.</p>{C.live_map([p["slug"] for p in projects], FLOWS)}
 <h2>Code bubbles</h2>{C.bubbles(BUBBLES, names)}
@@ -53,7 +53,11 @@ def render(projects, gh, resume):
             ("JAN–JUL 2025", "Software Developer Intern", "Chaabee, Gurgaon", ["Automated bill-of-quantities and billing workflows (reported: 60% less manual effort).", "Built cost estimates, progress dashboards and delay forecasts."]),
             ("2021–2026", "Bachelor of Architecture and Planning", "IIT Roorkee", ["President of the Student Activity Council.", "Drawings, measurement, planning and site work: the problems I now build software for."])]
 
+    HIDDEN = ' aria-hidden="true"'
+    cards = lambda hide: "".join(f'<figure{hide}><img src="assets/previews/{n}.webp" alt="{"" if hide else C.e(a)}" width="{w}" height="{h}" loading="lazy"><figcaption>{n.replace("-", " ")}</figcaption></figure>' for n, (a, w, h) in C.PREVIEWS.items())
+    wall = f'<section class="wall" aria-label="Screenshots of my projects"><div class="track">{cards("")}{cards(HIDDEN)}</div></section>'
     return f'''{hero}
+{wall}
 {play}
 <h2 id="dashboard">Evidence dashboard</h2><p class="note">Each figure says where it comes from. One did not survive checking, and it stays visible.</p>{C.metric_dashboard(metrics)}
 <h2 id="work">Engineering case studies</h2><div class="projects">{featured}</div><h3>Also built</h3>{more}<div class="split shots">{C.preview("studio")}{C.preview("terrain")}</div>

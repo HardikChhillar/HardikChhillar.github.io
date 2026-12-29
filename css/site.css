@@ -94,3 +94,22 @@ body{overflow-x:clip}
 .spot{position:relative}.spot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--x) var(--y),rgba(77,216,255,.14),transparent 70%)}.spot:hover::after{opacity:1}
 @media(max-width:700px){.hero{padding-bottom:200px}.campus{background-size:auto,auto,auto 260px}}
 .pitch .btn{text-shadow:none}
+/* hero: campus first, portrait in a small window */
+.hero{grid-template-columns:1.7fr 1fr;min-height:clamp(640px,calc(100vh - 56px),760px);align-items:start;padding-bottom:190px}
+.win{justify-self:end;width:236px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(12,16,26,.82);box-shadow:8px 8px 0 rgba(183,148,255,.35),0 18px 50px #000a;overflow:hidden;z-index:2;margin-top:18px;padding-bottom:10px;backdrop-filter:blur(6px)}
+.winbar{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font:11px var(--mono);color:var(--dim);cursor:grab;touch-action:none}.winbar:active{cursor:grabbing}.winbar i{width:10px;height:10px;border-radius:50%;background:var(--red)}.winbar i:nth-child(2){background:var(--amber)}.winbar i:nth-child(3){background:var(--green)}.winbar span{margin-left:auto}
+.win #face{width:100%;filter:none}.win figcaption{font-size:11px;line-height:1.5;padding:8px 10px 0;color:var(--dim)}.win figcaption b{color:var(--text);font-size:13px}
+.lead mark{background:linear-gradient(transparent 58%,rgba(77,216,255,.32) 58%);color:inherit}.lead mark:nth-of-type(2){background-image:linear-gradient(transparent 58%,rgba(183,148,255,.38) 58%)}.lead mark:nth-of-type(3){background-image:linear-gradient(transparent 58%,rgba(94,242,160,.3) 58%)}.lead mark:nth-of-type(4){background-image:linear-gradient(transparent 58%,rgba(255,180,84,.34) 58%)}
+h1 em.typing::after{content:"▍";-webkit-text-fill-color:var(--cyan);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+/* screenshot wall on a slanted colour ribbon */
+.wall{position:relative;margin:0 calc(50% - 50vw);width:100vw;overflow:hidden;padding:56px 0 64px}
+.wall::before{content:"";position:absolute;inset:34px -10% ;transform:skewY(-3deg);background:linear-gradient(100deg,#ff7ab6,#ffb454,#b794ff,#4dd8ff,#5ef2a0,#ff7ab6);background-size:300% 100%;animation:flow 16s linear infinite}@keyframes flow{to{background-position:300% 0}}
+.track{position:relative;display:flex;width:max-content;animation:slide 45s linear infinite}.wall:hover .track{animation-play-state:paused}@keyframes slide{to{transform:translateX(-50%)}}
+.track figure{width:300px;margin-right:30px;padding:10px 10px 6px;background:#f6f1e7;border-radius:4px;box-shadow:0 14px 30px #0007;rotate:-2deg;transition:rotate .25s,scale .25s}.track figure:nth-child(even){rotate:2.5deg}.track figure:hover{rotate:0deg;scale:1.08}
+.track img{display:block;width:100%;height:185px;object-fit:cover;object-position:top}.track figcaption{font:13px var(--mono);color:#1b2030;text-align:center;padding-top:6px;text-transform:capitalize}
+/* solid colour blocks */
+.why li{background:var(--cyan);color:#07131a;border:0;box-shadow:6px 6px 0 rgba(255,255,255,.14);transition:translate .2s}.why li:hover{translate:-3px -3px}.why li:nth-child(2){background:var(--violet)}.why li:nth-child(3){background:var(--green)}.why li:nth-child(4){background:var(--amber)}.why li :is(span,p,b,strong,h3){color:#07131a}.why li a{color:#07131a}
+@media(max-width:900px){.hero{grid-template-columns:1fr;min-height:0;padding-bottom:170px}.win{justify-self:center}}
+@media(max-width:700px){.track figure{width:220px}.track img{height:140px}}
+@media(prefers-reduced-motion:reduce){.wall{overflow-x:auto}.track,.wall::before{animation:none}}
+.win #face{filter:brightness(1.4) saturate(1.1)}
